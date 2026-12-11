@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Pneuma Solutions | Owner-side leadership for capital projects</title>
+  <meta name="description" content="Owner-side leadership for capital projects, from concept through operations. 25+ years across energy, resources, life sciences and infrastructure." />
+  <link rel="preload" href="projects/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin />
+  <style>
+    @font-face { font-family: "Inter"; src: url("projects/fonts/inter-var.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+    :root {
+      --ink: #14181f; --ink-2: #4a5260; --ink-3: #7a8290;
+      --paper: #ffffff; --paper-2: #f5f6f8; --line: #e3e6eb;
+      --accent: #1f4e5f; --accent-ink: #ffffff;
+      --max: 1120px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); background: var(--paper); line-height: 1.55; -webkit-font-smoothing: antialiased; }
+    a { color: inherit; }
+    .wrap { max-width: var(--max); margin: 0 auto; padding: 0 24px; }
+
+    /* Header */
+    .site-head { position: sticky; top: 0; z-index: 10; background: rgba(255,255,255,.92); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+    .site-head .wrap { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+    .brand { font-weight: 650; letter-spacing: -.01em; text-decoration: none; font-size: 18px; }
+    .nav { display: flex; gap: 28px; font-size: 14px; }
+    .nav a { text-decoration: none; color: var(--ink-2); }
+    .nav a:hover { color: var(--ink); }
+
+    /* Hero */
+    .hero { background: linear-gradient(160deg, #132a33 0%, #1f4e5f 100%); color: #fff; }
+    .hero .wrap { padding-top: 112px; padding-bottom: 96px; }
+    .eyebrow { text-transform: uppercase; letter-spacing: .12em; font-size: 12px; font-weight: 600; opacity: .75; margin: 0 0 20px; }
+    .hero h1 { font-size: clamp(34px, 5vw, 56px); line-height: 1.08; letter-spacing: -.025em; font-weight: 600; margin: 0 0 24px; max-width: 18ch; }
+    .hero p.lede { font-size: 19px; max-width: 58ch; opacity: .88; margin: 0 0 40px; }
+    .btns { display: flex; gap: 12px; flex-wrap: wrap; }
+    .btn { display: inline-block; padding: 13px 22px; border-radius: 6px; font-size: 15px; font-weight: 550; text-decoration: none; }
+    .btn--light { background: #fff; color: var(--accent); }
+    .btn--ghost { border: 1px solid rgba(255,255,255,.45); color: #fff; }
+    .btn--ghost:hover { border-color: #fff; }
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; margin-top: 80px; padding-top: 32px; border-top: 1px solid rgba(255,255,255,.18); }
+    .stat b { display: block; font-size: 30px; font-weight: 600; letter-spacing: -.02em; }
+    .stat span { font-size: 13px; opacity: .7; }
+
+    /* Sections */
+    section { padding: 96px 0; }
+    section.alt { background: var(--paper-2); }
+    .sec-label { text-transform: uppercase; letter-spacing: .12em; font-size: 12px; font-weight: 600; color: var(--accent); margin: 0 0 12px; }
+    h2 { font-size: clamp(28px, 3.4vw, 38px); letter-spacing: -.02em; font-weight: 600; line-height: 1.15; margin: 0 0 48px; max-width: 24ch; }
+
+    /* Approach */
+    .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 32px; }
+    .point h3 { font-size: 17px; font-weight: 600; margin: 0 0 8px; letter-spacing: -.01em; }
+    .point p { margin: 0; color: var(--ink-2); font-size: 15px; }
+    .point::before { content: ""; display: block; width: 28px; height: 2px; background: var(--accent); margin-bottom: 18px; }
+
+    /* Work */
+    .work { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+    .card { background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 28px; }
+    .card__top { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; margin-bottom: 6px; }
+    .card h3 { font-size: 19px; font-weight: 600; margin: 0; letter-spacing: -.01em; }
+    .card .scale { font-size: 13px; color: var(--ink-3); white-space: nowrap; }
+    .card .role { font-size: 14px; color: var(--accent); font-weight: 550; margin: 0 0 14px; }
+    .card p.body { margin: 0; color: var(--ink-2); font-size: 15px; }
+    .tag { display: inline-block; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); background: #e6eff2; padding: 3px 8px; border-radius: 4px; margin-left: 8px; vertical-align: 2px; }
+    .earlier { margin-top: 28px; font-size: 15px; color: var(--ink-2); }
+
+    /* Map */
+    .map-frame { width: 100%; height: 680px; border: 1px solid var(--line); border-radius: 10px; display: block; background: var(--paper-2); }
+    .map-link { display: inline-block; margin-top: 16px; font-size: 15px; font-weight: 550; color: var(--accent); text-decoration: none; }
+    .map-link:hover { text-decoration: underline; }
+
+    /* Principal */
+    .principal { display: grid; grid-template-columns: 1.4fr 1fr; gap: 64px; }
+    .principal p { font-size: 17px; color: var(--ink-2); margin: 0 0 18px; }
+    .principal p strong { color: var(--ink); font-weight: 600; }
+    .creds h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .1em; color: var(--ink-3); font-weight: 600; margin: 0 0 10px; }
+    .creds ul { list-style: none; padding: 0; margin: 0 0 28px; }
+    .creds li { padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 15px; }
+
+    /* Contact */
+    .contact { background: var(--ink); color: #fff; }
+    .contact h2 { margin-bottom: 20px; }
+    .contact p { color: rgba(255,255,255,.75); font-size: 17px; margin: 0 0 32px; max-width: 52ch; }
+    .contact .links { display: flex; gap: 32px; flex-wrap: wrap; font-size: 17px; }
+    .contact .links a { text-decoration: none; border-bottom: 1px solid rgba(255,255,255,.35); padding-bottom: 2px; }
+    .contact .links a:hover { border-color: #fff; }
+    footer { background: var(--ink); color: rgba(255,255,255,.5); font-size: 13px; padding: 28px 0 40px; border-top: 1px solid rgba(255,255,255,.1); }
+
+    @media (max-width: 900px) {
+      .grid4 { grid-template-columns: repeat(2, 1fr); }
+      .work, .principal { grid-template-columns: 1fr; }
+      .principal { gap: 32px; }
+      .stats { grid-template-columns: repeat(2, 1fr); }
+      .map-frame { height: 560px; }
+    }
+    @media (max-width: 600px) {
+      .nav { display: none; }
+      .grid4 { grid-template-columns: 1fr; }
+      section { padding: 72px 0; }
+      .hero .wrap { padding-top: 80px; padding-bottom: 72px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="site-head">
+    <div class="wrap">
+      <a class="brand" href="#top">Pneuma Solutions</a>
+      <nav class="nav" aria-label="Sections">
+        <a href="#approach">Approach</a>
+        <a href="#work">Work</a>
+        <a href="#map">Map</a>
+        <a href="#principal">Principal</a>
+        <a href="#contact">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <div class="hero">
+      <div class="wrap">
+        <p class="eyebrow">Owner-side project leadership</p>
+        <h1>Owner-side leadership for capital projects, from concept through operations.</h1>
+        <p class="lede">25+ years delivering energy, resources, life sciences and infrastructure projects for Shell, Chevron, Bayer and public owners.</p>
+        <div class="btns">
+          <a class="btn btn--light" href="mailto:arash@pneumasolutions.org">Get in touch</a>
+          <a class="btn btn--ghost" href="#map">Explore the project map</a>
+        </div>
+        <div class="stats">
+          <div class="stat"><b>25+</b><span>Years in capital projects</span></div>
+          <div class="stat"><b>15</b><span>Key projects</span></div>
+          <div class="stat"><b>5</b><span>Countries</span></div>
+          <div class="stat"><b>$137B</b><span>Combined project value</span></div>
+        </div>
+      </div>
+    </div>
+
+    <section id="approach">
+      <div class="wrap">
+        <p class="sec-label">Approach</p>
+        <h2>The owner's side of the table, at every stage.</h2>
+        <div class="grid4">
+          <div class="point">
+            <h3>Decision-ready at FID</h3>
+            <p>Stage-gate governance, and estimates and schedules mature enough for a board to decide on.</p>
+          </div>
+          <div class="point">
+            <h3>Contracting that fits the risk</h3>
+            <p>EPC, progressive design-build and target-price strategies, from market sounding to award.</p>
+          </div>
+          <div class="point">
+            <h3>Brownfield without disruption</h3>
+            <p>Tie-ins and shutdowns planned around live operations, so construction advances while production continues.</p>
+          </div>
+          <div class="point">
+            <h3>Owner's teams from zero</h3>
+            <p>Controls, risk and supply chain functions built, staffed and run through to handover.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="work" class="alt">
+      <div class="wrap">
+        <p class="sec-label">Selected work</p>
+        <h2>Results on the owner's side.</h2>
+        <div class="work">
+          <article class="card">
+            <div class="card__top"><h3>Shell, Sakhalin</h3><span class="scale">$1.5B gas compression</span></div>
+            <p class="role">Deputy to the Project Director</p>
+            <p class="body">Helped secure FID from Shell and three JV partners and cut construction cost 30%, which became the contractor's target price on a $700M+ contract. Led a 72-person owner-contractor organization through a ~1,600 peak site workforce, and planned three years of brownfield tie-ins without disrupting production.</p>
+          </article>
+          <article class="card">
+            <div class="card__top"><h3>NewRange Copper Nickel</h3><span class="scale">Two $1B+ mines</span></div>
+            <p class="role">Deputy to the Project Director</p>
+            <p class="body">Built the owner's team from zero for a Glencore/Teck JV and took both projects through pre-FEED. Ran the contracting strategy and reported to the JV Board of Managers.</p>
+          </article>
+          <article class="card">
+            <div class="card__top"><h3>Bayer, Berkeley</h3><span class="scale">$150M + $250M biotech</span></div>
+            <p class="role">Deputy to the Project Director</p>
+            <p class="body">Delivered the Cell Culture Technology Center under target price through COVID with no added funding, then led the $250M follow-on plant into cleanroom fit-out.</p>
+          </article>
+          <article class="card">
+            <div class="card__top"><h3>Chevron, Gorgon expansion</h3><span class="scale">$8B+ LNG</span></div>
+            <p class="role">Owner's Project Manager</p>
+            <p class="body">Led a ~40-person integrated team with Technip and Wood Group through Chevron's decision gates to the decision to start FEED. Saved $10M+ by converting a reimbursable contract to lump sum.</p>
+          </article>
+          <article class="card">
+            <div class="card__top"><h3>Metrolinx GO Expansion<span class="tag">Pneuma</span></h3><span class="scale">C$15B+ regional rail</span></div>
+            <p class="role">Program Controls Director</p>
+            <p class="body">First year of the Mace-Comtech-SYSTRA program delivery partnership. Stood up the program information system, launched program reporting, and set the reporting requirements written into contractor scopes.</p>
+          </article>
+          <article class="card">
+            <div class="card__top"><h3>Santos, GLNG Pipeline</h3><span class="scale">A$2B+, 420 km</span></div>
+            <p class="role">Project Controls Manager</p>
+            <p class="body">Managed the owner's scope alongside the lump-sum EPC contract: approvals, third-party crossings and Native Title. Prepared FID deliverables for the JV board and sat on the bid evaluation that selected Saipem.</p>
+          </article>
+        </div>
+        <p class="earlier">Earlier: Worley (Alaska Pipeline Project, Point Thomson), Kiewit (Diavik Diamond Mine, Calgary's NE Stoney Trail).</p>
+      </div>
+    </section>
+
+    <section id="map">
+      <div class="wrap">
+        <p class="sec-label">Project map</p>
+        <h2>Fifteen key projects across five countries.</h2>
+        <iframe class="map-frame" src="projects/" title="Interactive map of key projects" loading="lazy"></iframe>
+        <a class="map-link" href="projects/">Open the full-screen map &rarr;</a>
+      </div>
+    </section>
+
+    <section id="principal" class="alt">
+      <div class="wrap">
+        <p class="sec-label">Principal</p>
+        <h2>Arash (Aaron) Ranjbaran, PE, PMP</h2>
+        <div class="principal">
+          <div>
+            <p><strong>Project Director with 25+ years leading capital projects for owners</strong> across energy, resources, life sciences and infrastructure, from concept and FID through construction and handover to operations.</p>
+            <p>Experienced on every side of the contract: contractor (Kiewit), consultant (Worley, Stantec) and owner (Chevron, Shell, Bayer, NewRange). Started as a site engineer and earthwork superintendent.</p>
+            <p>Co-author of AACE International Recommended Practice 37R-06, <em>Schedule Levels of Detail</em>.</p>
+          </div>
+          <div class="creds">
+            <h3>Licenses</h3>
+            <ul>
+              <li>Professional Engineer (PE): Texas, Nevada</li>
+              <li>P.Eng.: Alberta, British Columbia, Ontario</li>
+              <li>CPEng and RPEQ: Australia</li>
+              <li>Project Management Professional (PMP)</li>
+            </ul>
+            <h3>Education</h3>
+            <ul>
+              <li>Stanford GSB, LEAD Program</li>
+              <li>M.A.Sc., Building Engineering, Concordia</li>
+              <li>B.Sc., Civil Engineering, Concordia</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="contact" class="contact">
+      <div class="wrap">
+        <p class="sec-label" style="color:#8fc1cf">Contact</p>
+        <h2>Get in touch.</h2>
+        <p>For conversations about owner-side leadership on capital projects.</p>
+        <div class="links">
+          <a href="mailto:arash@pneumasolutions.org">arash@pneumasolutions.org</a>
+          <a href="https://www.linkedin.com/in/aranjbaran" rel="noopener">LinkedIn</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">&copy; 2026 Pneuma Solutions</div>
+  </footer>
+
+</body>
+</html>
