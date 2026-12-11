@@ -1,0 +1,871 @@
+/* =============================================================================
+   Aaron Ranjbaran — Key Projects Map
+   Two surfaces: a rail that carries identity, search and the project list, and
+   a map that carries scale. Light and dark are both first-class; the basemap
+   style follows the same switch.
+   ========================================================================== */
+
+@font-face {
+  font-family: "InterVar";
+  src: url("../fonts/inter-var.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light dark;
+
+  --surface:      #FFFFFF;
+  --surface-2:    #F4F5F6;
+  --text:         #14171B;
+  --text-soft:    #6B7278;
+  --hairline:     #E6E7EA;
+  --hairline-2:   #EFF0F2;
+
+  /* UI accent is neutral, so colour on this page means one thing only:
+     project type. */
+  --accent:       #14171B;
+  --accent-ink:   #FFFFFF;
+
+  --ocean:        #D4DADC;      /* map background behind the tiles */
+
+  /* Project types, in list order: green, red, yellow, teal, dark blue.
+     Kept in step with TYPE_COLOR in js/app.js. */
+  --t-lng:        #2D6A4F;   /* green      */
+  --t-pipe:       #B3382C;   /* red        */
+  --t-mine:       #C79016;   /* yellow     */
+  --t-transport:  #0E7C86;   /* teal       */
+  --t-build:      #1B3A6B;   /* dark blue  */
+
+  --radius:       14px;
+  --radius-sm:    10px;
+  --shadow-card:  0 6px 22px rgba(20, 23, 27, 0.10);
+  --shadow-soft:  0 1px 4px rgba(20, 23, 27, 0.07);
+  --ease:         cubic-bezier(0.22, 0.61, 0.36, 1);
+  --bar-h:        54px;
+  --rail-w:       312px;
+  --focus:        0 0 0 2px var(--surface), 0 0 0 4px var(--accent);
+
+  --font: "InterVar", system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+:root[data-theme="dark"] {
+  --surface:      #15181C;
+  --surface-2:    #1E2228;
+  --text:         #E9EBEE;
+  --text-soft:    #949BA3;
+  --hairline:     #292F36;
+  --hairline-2:   #22272D;
+
+  --accent:       #E9EBEE;
+  --accent-ink:   #14171B;
+
+  --ocean:        #0E1216;
+
+  --t-lng:        #5FBF92;
+  --t-pipe:       #F0705F;
+  --t-mine:       #E8C05A;
+  --t-transport:  #4FC3CE;
+  --t-build:      #7C9FE0;   /* lifted: a dark blue is invisible on a dark map */
+
+  --shadow-card:  0 8px 28px rgba(0, 0, 0, 0.5);
+  --shadow-soft:  0 1px 4px rgba(0, 0, 0, 0.35);
+}
+
+/* Type swatches, one rule per project type. */
+[data-type="LNG & Gas Processing"]       { background: var(--t-lng); }
+[data-type="Pipelines"]                  { background: var(--t-pipe); }
+[data-type="Mining & Minerals"]          { background: var(--t-mine); }
+[data-type="Transport & Infrastructure"] { background: var(--t-transport); }
+[data-type="Buildings & Facilities"]     { background: var(--t-build); }
+
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+
+body {
+  font-family: var(--font);
+  color: var(--text);
+  background: var(--surface);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+:focus-visible { outline: none; box-shadow: var(--focus); border-radius: 8px; }
+
+.sr-only {
+  position: absolute;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ----------------------------------------------------------------------------
+   ROOT — container-type:size lets the layout respond to THIS element's size,
+   so it behaves the same standalone or in an iframe of any dimension.
+   ------------------------------------------------------------------------- */
+#project-map-app {
+  position: relative;
+  height: 100%;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  overflow: hidden;
+  container-type: size;
+  container-name: mapapp;
+}
+
+.app-body { flex: 1 1 auto; min-height: 0; display: flex; }
+
+/* ----------------------------------------------------------------------------
+   TOP BAR — category filter and background switch. Stays in step with the
+   rail's group headers; either control drives the same filter state.
+   ------------------------------------------------------------------------- */
+.filter-bar {
+  flex: 0 0 auto;
+  min-height: var(--bar-h);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 16px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--hairline);
+  z-index: 1000;
+}
+
+/* Shown only on narrow layouts, where the rail becomes an overlay. */
+.rail-toggle {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+  appearance: none;
+  border: 1px solid var(--hairline);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  padding: 8px 13px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.rail-toggle svg { width: 16px; height: 16px; }
+
+.filter-bar__chips {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  padding: 9px 0;
+}
+.filter-bar__chips::-webkit-scrollbar { display: none; }
+
+.chip {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  appearance: none;
+  border: 1px solid var(--hairline);
+  background: var(--surface);
+  color: var(--text-soft);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1;
+  padding: 9px 14px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.18s var(--ease), color 0.18s var(--ease),
+              border-color 0.18s var(--ease), transform 0.12s var(--ease);
+}
+.chip__dot { width: 8px; height: 8px; border-radius: 50%; flex: 0 0 auto; }
+.chip:hover  { border-color: var(--text-soft); color: var(--text); }
+.chip:active { transform: scale(0.97); }
+.chip[aria-pressed="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+.chip[aria-pressed="true"] .chip__dot { box-shadow: 0 0 0 1.5px var(--accent-ink); }
+
+/* Chip row fades at whichever edge has more chips hidden past it, so a cut-off
+   chip reads as "scroll for more" rather than a clipping bug. app.js sets
+   data-fade from the scroll position. */
+.filter-bar__chips[data-fade="right"] {
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent);
+          mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent);
+}
+.filter-bar__chips[data-fade="left"] {
+  -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 36px), transparent);
+          mask-image: linear-gradient(to left, #000 calc(100% - 36px), transparent);
+}
+.filter-bar__chips[data-fade="both"] {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 36px, #000 calc(100% - 36px), transparent);
+          mask-image: linear-gradient(to right, transparent, #000 36px, #000 calc(100% - 36px), transparent);
+}
+
+/* Name and role in the top bar. Hidden while the rail shows them. */
+.bar-id { display: none; flex: 0 1 auto; min-width: 0; line-height: 1.2; }
+.bar-id__name {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.bar-id__role {
+  margin: 2px 0 0;
+  font-size: 11.5px;
+  color: var(--text-soft);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ----------------------------------------------------------------------------
+   RAIL
+   ------------------------------------------------------------------------- */
+.rail {
+  flex: 0 0 var(--rail-w);
+  width: var(--rail-w);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--surface);
+  border-right: 1px solid var(--hairline);
+  z-index: 900;
+}
+
+/* Identity */
+.rail__head {
+  flex: 0 0 auto;
+  padding: 26px 22px 18px;
+  border-bottom: 1px solid var(--hairline-2);
+}
+.rail__name {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.2;
+}
+.rail__role {
+  margin: 5px 0 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--text-soft);
+}
+.rail__stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: auto auto;
+  column-gap: 12px;
+  row-gap: 3px;
+  margin: 18px 0 0;
+  align-items: end;
+}
+/* Wrappers dissolve so labels share row 1 and values share row 2. A label that
+   wraps to two lines then can't push its own value out of alignment. */
+.rail__stats > div { display: contents; }
+.rail__stats dt {
+  grid-row: 1;
+  min-width: 0;
+  font-size: 11.5px;
+  color: var(--text-soft);
+  line-height: 1.3;
+}
+.rail__stats dd {
+  grid-row: 2;
+  min-width: 0;
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Search */
+.rail__search { flex: 0 0 auto; position: relative; padding: 16px 18px 8px; }
+.rail__search svg {
+  position: absolute;
+  left: 30px;
+  top: 50%;
+  transform: translateY(-22%);
+  width: 15px; height: 15px;
+  color: var(--text-soft);
+  pointer-events: none;
+}
+.rail__search input {
+  width: 100%;
+  font: inherit;
+  font-size: 13px;
+  color: var(--text);
+  background: var(--surface-2);
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  padding: 9px 12px 9px 34px;
+}
+.rail__search input::placeholder { color: var(--text-soft); }
+.rail__search input:focus { border-color: var(--hairline); outline: none; }
+.rail__search input:focus-visible { box-shadow: var(--focus); }
+
+.rail__bar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 20px 8px;
+}
+.rail__count { font-size: 12px; color: var(--text-soft); }
+.rail__clear {
+  appearance: none;
+  border: none;
+  background: none;
+  padding: 0;
+  font: inherit;
+  font-size: 12px;
+  color: var(--text);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+.rail__clear[hidden] { display: none; }
+
+/* List */
+.rail__list {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: 0 10px 14px;
+  overscroll-behavior: contain;
+}
+
+/* Group headers double as the category filter. */
+.rail__group {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  margin: 14px 0 4px;
+  padding: 6px 10px;
+  appearance: none;
+  border: none;
+  background: none;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--text-soft);
+  text-align: left;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: color 0.15s var(--ease), background 0.15s var(--ease);
+}
+.rail__group:hover { color: var(--text); background: var(--surface-2); }
+.rail__group[aria-pressed="true"] { color: var(--text); font-weight: 600; }
+.rail__swatch { width: 9px; height: 9px; border-radius: 50%; flex: 0 0 auto; }
+
+.rail__item {
+  display: block;
+  width: 100%;
+  text-align: left;
+  appearance: none;
+  border: none;
+  background: transparent;
+  font: inherit;
+  color: var(--text);
+  padding: 9px 10px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: background 0.15s var(--ease);
+}
+.rail__item:hover { background: var(--surface-2); }
+.rail__item.is-active { background: var(--surface-2); box-shadow: inset 2px 0 0 var(--accent); }
+.rail__name-line { display: block; font-size: 13.5px; font-weight: 500; line-height: 1.35; }
+.rail__meta { display: block; margin-top: 2px; font-size: 11.5px; color: var(--text-soft); line-height: 1.35; }
+.rail__empty { padding: 16px 10px; font-size: 13px; color: var(--text-soft); }
+
+/* Footer */
+.rail__foot {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 20px 13px;
+  border-top: 1px solid var(--hairline-2);
+}
+.rail__legend { margin: 0; font-size: 11px; color: var(--text-soft); }
+
+.theme-switch {
+  flex: 0 0 auto;
+  margin-left: auto;
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--hairline);
+  border-radius: 999px;
+  background: var(--surface);
+}
+.theme-switch button {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--text-soft);
+  width: 28px; height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.18s var(--ease), color 0.18s var(--ease);
+}
+.theme-switch button svg { width: 14px; height: 14px; }
+.theme-switch button:hover { color: var(--text); background: var(--surface-2); }
+.theme-switch button[aria-pressed="true"] { background: var(--surface-2); color: var(--text); }
+
+/* ----------------------------------------------------------------------------
+   MAP
+   ------------------------------------------------------------------------- */
+#map { flex: 1 1 auto; min-width: 0; height: 100%; background: var(--ocean); }
+
+.maplibregl-map { font-family: var(--font); background: var(--ocean); }
+.maplibregl-canvas:focus { outline: none; }
+
+/* Hover preview: photo, name, place, budget. */
+.pin-tip, .cluster-pop { z-index: 5; }
+.pin-tip .maplibregl-popup-content,
+.cluster-pop .maplibregl-popup-content {
+  background: var(--surface);
+  color: var(--text);
+  padding: 0;
+  border-radius: 12px;
+  border: 1px solid var(--hairline);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+  font-family: var(--font);
+}
+.pin-tip { pointer-events: none; }
+.pin-tip .maplibregl-popup-tip,
+.cluster-pop .maplibregl-popup-tip { display: none; }
+
+.tip { display: flex; align-items: stretch; width: 272px; }
+.tip__img {
+  flex: 0 0 88px;
+  width: 88px;
+  min-height: 78px;
+  object-fit: cover;
+  display: block;
+  background: var(--surface-2);
+}
+.tip__text { flex: 1 1 auto; min-width: 0; padding: 10px 12px 10px; }
+.tip__name {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+.tip__meta { margin: 3px 0 0; font-size: 11.5px; color: var(--text-soft); }
+.tip__figure {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 7px 0 0;
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.tip__dot, .cpop__dot { width: 8px; height: 8px; border-radius: 50%; flex: 0 0 auto; }
+
+/* Cluster list: the projects hidden inside a grey numbered dot. */
+.cpop { width: 264px; padding: 6px; }
+.cpop__head {
+  margin: 4px 8px 4px;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--text-soft);
+}
+.cpop__item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 8px;
+  border: none;
+  border-radius: 8px;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s var(--ease);
+}
+.cpop__item:hover { background: var(--surface-2); }
+.cpop__item .cpop__dot { margin-top: 5px; }
+.cpop__text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.cpop__name { font-size: 13px; font-weight: 500; line-height: 1.3; }
+.cpop__meta { font-size: 11.5px; color: var(--text-soft); }
+.cpop__zoom {
+  display: block;
+  width: calc(100% - 16px);
+  margin: 4px 8px 6px;
+  padding: 8px 0 2px;
+  border: none;
+  border-top: 1px solid var(--hairline-2);
+  background: none;
+  color: var(--text-soft);
+  font: inherit;
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+}
+.cpop__zoom:hover { color: var(--text); }
+
+.maplibregl-ctrl-group {
+  border: 1px solid var(--hairline) !important;
+  border-radius: var(--radius-sm) !important;
+  box-shadow: var(--shadow-soft) !important;
+  overflow: hidden;
+  background: var(--surface) !important;
+}
+.maplibregl-ctrl-group button {
+  background: var(--surface) !important;
+  border: none !important;
+  width: 30px; height: 30px;
+}
+.maplibregl-ctrl-group button + button { border-top: 1px solid var(--hairline) !important; }
+.maplibregl-ctrl-group button:hover { background: var(--surface-2) !important; }
+.maplibregl-ctrl-group button .maplibregl-ctrl-icon { filter: var(--ctrl-icon-filter, none); }
+:root[data-theme="dark"] { --ctrl-icon-filter: invert(1); }
+
+.maplibregl-ctrl-attrib {
+  background: color-mix(in srgb, var(--surface) 82%, transparent) !important;
+  color: var(--text-soft) !important;
+  font-size: 10px;
+  border-radius: 6px 0 0 0;
+}
+.maplibregl-ctrl-attrib a { color: var(--text) !important; }
+.maplibregl-ctrl-attrib-button { filter: var(--ctrl-icon-filter, none); }
+
+/* ----------------------------------------------------------------------------
+   PROJECT CARD — panel (wide) / bottom sheet (narrow)
+   ------------------------------------------------------------------------- */
+.project-card {
+  position: absolute;
+  top: calc(var(--bar-offset, var(--bar-h)) + 16px);
+  right: 16px;
+  width: 372px;
+  max-width: calc(100% - 32px);
+  max-height: calc(100% - var(--bar-offset, var(--bar-h)) - 32px);
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+  z-index: 1200;
+
+  opacity: 0;
+  transform: translateX(14px);
+  pointer-events: none;
+  transition: opacity 0.24s var(--ease), transform 0.24s var(--ease);
+}
+.project-card.is-open { opacity: 1; transform: none; pointer-events: auto; }
+
+/* Share + close sit together over the photo. */
+.project-card__actions {
+  position: absolute;
+  top: 12px; right: 12px;
+  display: flex;
+  gap: 8px;
+  z-index: 3;
+}
+.card-btn {
+  width: 32px; height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  color: var(--text);
+  cursor: pointer;
+  box-shadow: var(--shadow-soft);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  transition: background 0.18s var(--ease), transform 0.12s var(--ease);
+}
+.card-btn svg { width: 16px; height: 16px; }
+.card-btn:hover  { background: var(--surface); }
+.card-btn:active { transform: scale(0.94); }
+
+/* "Link copied" confirmation, floats over the photo for a moment. */
+.card-toast {
+  position: absolute;
+  top: 54px; right: 12px;
+  margin: 0;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: var(--text);
+  color: var(--surface);
+  font-size: 12px;
+  font-weight: 500;
+  box-shadow: var(--shadow-soft);
+  opacity: 0;
+  transform: translateY(-4px);
+  pointer-events: none;
+  transition: opacity 0.18s var(--ease), transform 0.18s var(--ease);
+  z-index: 3;
+}
+.card-toast.is-shown { opacity: 1; transform: none; }
+
+/* Previous / next pill, bottom-right of the photo. Positioned against the
+   card, offset by the photo height so it sits on the image's lower edge. */
+.card-nav {
+  position: absolute;
+  top: calc(var(--media-h) - 46px);
+  right: 12px;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  box-shadow: var(--shadow-soft);
+  z-index: 3;
+}
+.card-nav[hidden] { display: none; }
+.card-nav__btn {
+  width: 28px; height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+  transition: background 0.15s var(--ease), transform 0.12s var(--ease);
+}
+.card-nav__btn svg { width: 16px; height: 16px; }
+.card-nav__btn:hover  { background: var(--surface-2); }
+.card-nav__btn:active { transform: scale(0.92); }
+.card-nav__pos {
+  min-width: 42px;
+  padding: 0 6px;
+  white-space: nowrap;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-soft);
+}
+
+/* Grab handle: hidden on wide layouts, shown on the phone bottom sheet. */
+.sheet-handle { display: none; }
+
+.project-card { --media-h: 186px; }
+.project-card__media {
+  flex: 0 0 auto;
+  height: var(--media-h);
+  width: 100%;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+.project-card__media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.project-card__media { position: relative; }
+.media-credit {
+  position: absolute;
+  left: 10px; bottom: 9px;
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: rgba(0, 0, 0, 0.45);
+  color: rgba(255, 255, 255, 0.92);
+  font-size: 10.5px;
+  line-height: 1.3;
+  letter-spacing: 0.01em;
+  /* Clear of the prev/next pill on the right; long credits wrap. */
+  max-width: calc(100% - 180px);
+  text-decoration: none;
+  pointer-events: none;
+}
+a.media-credit { pointer-events: auto; }
+a.media-credit:hover { background: rgba(0, 0, 0, 0.65); text-decoration: underline; }
+
+.media-placeholder {
+  width: 100%; height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: var(--surface-2);
+  color: var(--text-soft);
+}
+.media-placeholder svg { width: 42px; height: 42px; opacity: 0.5; }
+.media-placeholder span { font-size: 12px; }
+
+.project-card__body { flex: 1 1 auto; overflow-y: auto; padding: 20px 24px 24px; }
+
+.project-card__type {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 10px;
+  font-size: 12px;
+  color: var(--text-soft);
+}
+.project-card__type::before {
+  content: "";
+  width: 9px; height: 9px;
+  border-radius: 50%;
+  background: var(--type-color, var(--accent));
+}
+
+.project-card__title {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+}
+.project-card__meta {
+  margin: 8px 0 0;
+  font-size: 12.5px;
+  color: var(--text-soft);
+  line-height: 1.45;
+}
+.project-card__desc {
+  margin: 14px 0 0;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--text);
+}
+
+.project-card__figure {
+  margin: 20px 0 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--hairline-2);
+  display: flex;
+  flex-direction: column;
+}
+.figure__value {
+  font-size: 30px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.figure__label { margin-top: 5px; font-size: 12px; color: var(--text-soft); }
+
+.project-card__owner {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 16px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--hairline-2);
+}
+.owner__label { flex: 0 0 auto; font-size: 12px; color: var(--text-soft); }
+.owner__value { font-size: 13.5px; font-weight: 500; text-align: right; }
+
+/* ----------------------------------------------------------------------------
+   RESPONSIVE — container queries react to the component's own width.
+   ------------------------------------------------------------------------- */
+@container mapapp (max-width: 880px) {
+  .rail {
+    position: absolute;
+    top: var(--bar-offset, var(--bar-h)); bottom: 0; left: 0;
+    width: min(330px, 88%);
+    flex-basis: auto;
+    box-shadow: var(--shadow-card);
+    transform: translateX(-102%);
+    transition: transform 0.26s var(--ease);
+  }
+  .rail.is-open { transform: none; }
+  .rail-toggle { display: inline-flex; }
+  .bar-id { display: block; }
+  .filter-bar__chips { flex: 1 1 auto; min-width: 0; }
+}
+
+@container mapapp (max-width: 640px) {
+  /* Two-row top bar: menu + name, then the full-width chip row. The theme
+     switch lives in the drawer footer here (app.js moves it). */
+  .filter-bar { flex-wrap: wrap; row-gap: 0; min-height: 0; padding: 8px 16px 0; }
+  .filter-bar__chips {
+    flex: 1 0 100%;
+    order: 3;
+    margin: 0 -16px;
+    padding: 8px 16px 10px;
+  }
+  .rail-toggle { padding: 8px 11px; }
+
+  /* Bottom sheet. Opens at about half the screen so the pin stays in view;
+     drag the handle (or scroll the text) to expand, drag down to close. */
+  .project-card {
+    --media-h: 150px;
+    top: auto; bottom: 0; left: 0; right: 0;
+    width: 100%;
+    max-width: none;
+    height: var(--sheet-h, 54%);
+    max-height: calc(100% - 12px);
+    border-radius: 18px 18px 0 0;
+    border-bottom: none;
+    transform: translateY(100%);
+    transition: opacity 0.24s var(--ease), transform 0.28s var(--ease),
+                height 0.28s var(--ease);
+  }
+  .project-card.is-expanded { --sheet-h: 92%; }
+  .project-card.is-dragging { transition: none; }
+  .project-card.is-open { transform: none; }
+  .project-card__title { font-size: 23px; }
+  .project-card__body { overscroll-behavior: contain; }
+
+  .sheet-handle {
+    display: flex;
+    justify-content: center;
+    position: absolute;
+    top: 0; left: 50%;
+    transform: translateX(-50%);
+    width: 96px; height: 26px;
+    padding: 8px 0 0;
+    border: none;
+    background: none;
+    cursor: grab;
+    z-index: 4;
+    touch-action: none;
+  }
+  .sheet-handle span {
+    width: 40px; height: 5px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--surface) 92%, transparent);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+  }
+  .project-card__media { touch-action: none; }
+
+  /* Under half the screen wide, so the popup can always anchor beside its
+     dot without running off the edge. */
+  .cpop { width: 232px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .project-card, .rail, .rail__item, .rail__group, .theme-switch button,
+  .card-toast, .card-btn, .card-nav__btn, .chip {
+    transition: none !important;
+  }
+}
