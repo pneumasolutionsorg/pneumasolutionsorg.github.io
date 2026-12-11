@@ -1,0 +1,61 @@
+name: Import project map
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download map from Netlify
+        run: |
+          set -euo pipefail
+          BASE=https://projects-world-map.netlify.app
+          mkdir -p projects/css projects/js projects/fonts projects/images
+          curl -fsSL "$BASE/" -o projects/index.html
+          for f in css/styles.css js/app.js js/data.js fonts/inter-var.woff2; do
+            curl -fsSL "$BASE/$f" -o "projects/$f"
+          done
+          for img in $(grep -oE 'photo: *"[^"]+"' projects/js/data.js | sed -E 's/.*"([^"]+)"/\1/' | sort -u); do
+            curl -fsSL "$BASE/images/$img" -o "projects/images/$img"
+          done
+          ls -R projects
+
+      - name: Correct project dates
+        run: |
+          python3 - <<'EOF'
+          import re
+          p = "projects/js/data.js"
+          s = open(p, encoding="utf-8").read()
+          fixes = {
+              "ohare-10c": "2005–2007",
+              "diavik": "2005–2007",
+              "stoney-trail": "2005–2007",
+              "alaska-pipeline": "2008–2010",
+              "gladstone-lng": "2010–2011",
+              "roberts-bank": "2023",
+          }
+          for pid, yr in fixes.items():
+              pat = r'(id: "' + re.escape(pid) + r'",.*?years: ")[^"]*(")'
+              s, n = re.subn(pat, r"\g<1>" + yr + r"\g<2>", s, count=1, flags=re.S)
+              assert n == 1, pid
+          open(p, "w", encoding="utf-8").write(s)
+          h = "projects/index.html"
+          t = open(h, encoding="utf-8").read()
+          t = re.sub(r"<!-- This site is hosted on Netlify.*?-->\n", "", t, flags=re.S)
+          open(h, "w", encoding="utf-8").write(t)
+          print("Dates corrected")
+          EOF
+
+      - name: Commit
+        run: |
+          git config user.name "pneumasolutionsorg"
+          git config user.email "arash@pneumasolutions.org"
+          git add projects
+          git commit -m "Import project map and correct dates" || echo "No changes"
+          git push
