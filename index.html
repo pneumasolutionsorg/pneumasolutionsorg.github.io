@@ -109,13 +109,14 @@
     /* Leadership */
     .principal { display: grid; grid-template-columns: 280px 1fr; gap: 56px; }
     .portrait { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 12px; background: #e9ecef; }
-    .person-name { font-size: clamp(26px, 3vw, 34px); letter-spacing: -.02em; font-weight: 600; line-height: 1.15; margin: 0 0 6px; }
+    .person-name { max-width: none; font-size: clamp(26px, 3vw, 34px); letter-spacing: -.02em; font-weight: 600; line-height: 1.15; margin: 0 0 6px; }
     .person-title, .principal .person-title { font-size: 15px; font-weight: 550; color: var(--accent); margin: 0 0 28px; }
     .principal p { font-size: 17px; color: var(--ink-2); margin: 0 0 18px; }
     .principal p strong { color: var(--ink); font-weight: 600; }
     .creds { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin-top: 36px; }
     .creds h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .1em; color: var(--ink-3); font-weight: 600; margin: 0 0 10px; }
-    .creds ul { list-style: none; padding: 0; margin: 0; }
+    .creds ul { list-style: none; padding: 0; margin: 0 0 28px; }
+    .creds ul:last-child { margin-bottom: 0; }
     .creds li { padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 15px; }
     .partner > div:last-child { min-width: 0; }
     .partner { display: flex; align-items: center; gap: 20px; margin-top: 56px; padding-top: 40px; border-top: 1px solid var(--line); }
@@ -324,7 +325,7 @@
             <img class="portrait" src="assets/arash.webp" alt="Arash (Aaron) Ranjbaran" width="560" height="560" loading="lazy" />
           </div>
           <div>
-            <h2 class="person-name">Arash (Aaron) Ranjbaran, PE, PMP</h2>
+            <h2 class="person-name">Arash (Aaron) Ranjbaran, PE, PMP, PSP</h2>
             <p class="person-title">Principal</p>
             <p><strong>Project Director with 25+ years leading capital projects for owners</strong> across energy, resources, life sciences and infrastructure, from concept and FID through construction and handover to operations.</p>
             <p>Experienced on every side of the contract: contractor (Kiewit), consultant (Worley, Stantec) and owner (Chevron, Shell, Bayer, NewRange). Started as a site engineer and earthwork superintendent.</p>
@@ -335,16 +336,27 @@
               <ul>
                 <li>Professional Engineer (PE): Texas, Nevada</li>
                 <li>P.Eng.: Alberta, British Columbia, Ontario</li>
-                <li>CPEng and RPEQ: Australia</li>
-                <li>Project Management Professional (PMP)</li>
+                <li>CPEng, NER and RPEQ: Australia</li>
+                <li>APEC International Professional Engineer (IntPE)</li>
+              </ul>
+              <h3>Certifications</h3>
+              <ul>
+                <li>Project Management Professional (PMP), PMI</li>
+                <li>Planning &amp; Scheduling Professional (PSP), AACE International</li>
               </ul>
               </div>
               <div>
               <h3>Education</h3>
               <ul>
-                <li>Stanford GSB, LEAD Program</li>
+                <li>Stanford GSB, LEAD Program (in progress)</li>
+                <li>Stanford Engineering, Engineering Leadership Program</li>
                 <li>M.A.Sc., Building Engineering, Concordia</li>
                 <li>B.Sc., Civil Engineering, Concordia</li>
+              </ul>
+              <h3>Memberships</h3>
+              <ul>
+                <li>Member, American Society of Civil Engineers (MASCE)</li>
+                <li>Member, Engineers Australia (MIEAust)</li>
               </ul>
               </div>
             </div>
