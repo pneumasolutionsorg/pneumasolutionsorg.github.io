@@ -64,7 +64,7 @@ const PROJECTS = [
     type: "Transport & Infrastructure",
     desc: "New parallel runway at one of the world's busiest airports.",
     place: "Chicago, USA",
-    years: "2005–2007", // TODO confirm — Kiewit, within/near "Various Employers" 1996–2011
+    years: "2005–2007", // matches pneumasolutions.org, 2026-12-17
     yearsEstimated: true,   // inferred from the employer bucket, not a documented date
     owner: "Chicago O'Hare Airport",
     budget: "$150M",
@@ -79,7 +79,7 @@ const PROJECTS = [
     type: "Mining & Minerals",
     desc: "Remote sub-Arctic diamond mine.",
     place: "Lac de Gras, Canada",
-    years: "2005–2007", // TODO confirm — Kiewit, within "Various Employers" 1996–2011
+    years: "2005–2007", // matches pneumasolutions.org, 2026-12-17
     yearsEstimated: true,   // inferred from the employer bucket, not a documented date
     owner: "Rio Tinto",
     budget: "$150M",
@@ -93,7 +93,7 @@ const PROJECTS = [
     type: "Transport & Infrastructure",
     desc: "Northeast segment of Calgary's ring road.",
     place: "Calgary, Canada",
-    years: "2005–2007", // TODO confirm — Kiewit, within "Various Employers" 1996–2011
+    years: "2005–2007", // matches pneumasolutions.org, 2026-12-17
     yearsEstimated: true,   // inferred from the employer bucket, not a documented date
     owner: "City of Calgary",
     budget: "$650M",
@@ -115,6 +115,9 @@ const PROJECTS = [
     budget: "$2B",
     lat: 52.6730,
     lng: -111.3050,
+    // Simplified tracing of Enbridge's mainline corridor, Hardisty AB to Superior WI.
+    route: [[-111.31,52.67],[-109.1,51.95],[-106.6,51.0],[-104.6,50.45],[-101.24,49.73],[-99.4,49.35],
+            [-97.56,49.0],[-96.6,48.2],[-95.43,47.69],[-94.0,47.2],[-92.07,46.68]],
     photo: "alberta-clipper.webp",   // Enbridge Line 3 construction, same mainline corridor
     photoCredit: "Tony Webster",
     photoSource: "https://commons.wikimedia.org/wiki/File:Pipeline_Construction_-_Enbridge_Line_3_in_Minnesota_(51263407729).jpg",
@@ -125,12 +128,18 @@ const PROJECTS = [
     type: "Pipelines",
     desc: "Major Alaska gas pipeline development.",
     place: "Anchorage, Alaska, USA",
-    years: "2008–2010", // TODO confirm — Colt Engineering (Worley), within "Various Employers" 1996–2011
+    years: "2008–2010", // matches pneumasolutions.org, 2026-12-17
     yearsEstimated: true,   // inferred from the employer bucket, not a documented date
     owner: "TransCanada/ExxonMobil",
     budget: "$26B",
     lat: 61.2181, // Anchorage, AK (per updated Key Projects Locations sheet)
     lng: -149.9003,
+    // Proposed route (never built), simplified: Prudhoe Bay south along the oil
+    // pipeline corridor, then the Alaska Highway through Yukon to Alberta.
+    route: [[-148.4,70.25],[-148.7,68.6],[-150.0,66.9],[-147.7,64.84],[-145.7,64.0],[-143.0,63.3],
+            [-141.0,62.6],[-137.6,61.4],[-135.05,60.72],[-131.9,60.15],[-128.7,60.06],[-125.7,59.4],
+            [-122.7,58.8],[-120.6,57.3],[-119.9,56.3]],
+    routePlanned: true,
     photo: "alaska-pipeline.webp",   // existing oil pipeline corridor the gas line was planned to follow
     photoCredit: "Arthur T. LaBar",
     photoSource: "https://commons.wikimedia.org/wiki/File:Dalton_Highway_and_Trans-Alaska_Pipeline.jpg",
@@ -141,7 +150,7 @@ const PROJECTS = [
     type: "LNG & Gas Processing",
     desc: "Coal-seam-gas-to-LNG export facility.",
     place: "Curtis Island, Australia",
-    years: "2010–2011", // TODO confirm — Santos, FEED phase within "Various Employers" 1996–2011 (project ran to ~2015)
+    years: "2010–2011", // matches pneumasolutions.org, 2026-12-17
     yearsEstimated: true,   // inferred from the employer bucket, not a documented date
     owner: "Santos/Total/Petronas",
     budget: "$2.5B",
@@ -176,6 +185,10 @@ const PROJECTS = [
     budget: "$16B",
     lat: 39.9330,
     lng: 32.8597,
+    // Simplified tracing: Georgian border at Posof to the Greek border near
+    // Ipsala, via Erzurum, Sivas, Eskişehir and the Dardanelles crossing.
+    route: [[42.73,41.51],[41.27,39.91],[39.49,39.75],[37.02,39.75],[34.81,39.82],[33.2,39.65],
+            [31.6,39.62],[30.74,39.6],[29.3,40.05],[27.9,40.25],[26.5,40.25],[26.38,40.96]],
     photo: "tanap.webp",
   },
   {
@@ -227,7 +240,7 @@ const PROJECTS = [
     type: "Transport & Infrastructure",
     desc: "New container terminal at the Port of Vancouver.",
     place: "Delta, BC, Canada",
-    years: "2023", // confirmed 2026-11-08
+    years: "2023", // matches pneumasolutions.org, 2026-12-17
     owner: "Vancouver Fraser Port Authority",
     budget: "$8B",
     lat: 49.0200,
