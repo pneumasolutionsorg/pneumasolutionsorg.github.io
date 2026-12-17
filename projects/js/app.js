@@ -1,5 +1,5 @@
 /* =============================================================================
-   Aaron Ranjbaran — Key Projects Map · app logic
+   Key Projects Map · app logic
    Depends on: MapLibre GL (global maplibregl) and PROJECTS / TYPES from data.js
 
    Basemap: OpenFreeMap vector tiles ("positron" light, "dark" dark). No API key,
@@ -135,59 +135,56 @@
       dt.textContent = r[0];
       const dd = document.createElement("dd");
       dd.textContent = r[1];
+      dd.dataset.final = r[1];
       wrap.append(dt, dd);
       el.appendChild(wrap);
     });
     document.querySelector(".rail__role").textContent =
-      "Key engineering and construction projects, " + FACTS.span;
+      "Engineering and construction, " + FACTS.span;
     document.getElementById("bar-role").textContent =
       FACTS.projects + " key projects, " + FACTS.span;
   }
 
   /* ---- 2. MAP ------------------------------------------------------------- */
 
-  // The projects span ~300° of longitude, so the "All" view zooms far out.
-  // renderWorldCopies:false pins the globe to a SINGLE world copy so the
-  // basemap never repeats into phantom duplicate continents (which made the
-  // world view look like pins were in the wrong place).
-  //
-  // NOTE: maxBounds is kept a hair inside ±180 / ±85. MapLibre 5.6 throws
-  // "Cannot read properties of null" when it sits exactly on the antimeridian
-  // or the pole. The visual difference is nil.
-  const WORLD_BOUNDS = [[-179.9, -84.9], [179.9, 84.9]];   // [[W,S],[E,N]] — lng first
-
+  // A globe rather than a flat map: no Mercator stretching of Alaska and
+  // Canada, no date line to work around, and the start view can sit over the
+  // North Pacific, where most of the projects are, with Sakhalin and North
+  // America on screen together. Projects on the far side (Australia,
+  // Türkiye) come round when their card opens.
   const NARROW = window.matchMedia("(max-width: 640px)");
+
+  // Start view: centred between North America and Russia. Its zoom is
+  // worked out per screen in homeCamera() (section 7).
+  const HOME_CENTER = [-141, 51];
 
   const map = new maplibregl.Map({
     container: "map",
     style: STYLES[theme],
-    // Phones wrap across the date line (Australia sits left of Alaska) so the
-    // Pacific-rim projects share one screen. A phone never shows a full 360°,
-    // so no duplicate continents appear; desktop keeps the single copy.
-    renderWorldCopies: NARROW.matches,
-    // Phones get a lower floor and no hard bounds: a portrait screen is too
-    // narrow to fit the full project spread (Alaska to Australia) while the
-    // world-bounds lock forces the map to fill the screen top to bottom.
-    minZoom: NARROW.matches ? -1 : 1,
+    minZoom: 0,
     maxZoom: 14,
-    maxBounds: NARROW.matches ? null : WORLD_BOUNDS,
-    center: [0, 20],
-    zoom: 1,
+    center: HOME_CENTER,
+    zoom: 0.4,                   // the opening animation eases in from here
     attributionControl: false,   // added below so it renders compact
-    dragRotate: false,           // a flat reference map; rotation adds nothing
+    dragRotate: false,           // a flat reference view; tilting adds nothing
     pitchWithRotate: false,
   });
   map.touchZoomRotate.disableRotation();
 
-  // Keep bounds and zoom floor in step if the phone rotates or a window resizes.
+  // Compact attribution everywhere, and collapsed to its (i) icon from the
+  // start. Zoom buttons only on screens with a mouse: phones pinch.
+  const attribution = new maplibregl.AttributionControl({ compact: true });
+  map.addControl(attribution, "bottom-right");
+  const zoomButtons = new maplibregl.NavigationControl({ showCompass: false });
+  if (!NARROW.matches) map.addControl(zoomButtons, "bottom-right");
   NARROW.addEventListener("change", function () {
-    map.setMinZoom(NARROW.matches ? -1 : 1);
-    map.setMaxBounds(NARROW.matches ? null : WORLD_BOUNDS);
-    map.setRenderWorldCopies(NARROW.matches);
+    if (NARROW.matches && map.hasControl(zoomButtons)) map.removeControl(zoomButtons);
+    if (!NARROW.matches && !map.hasControl(zoomButtons)) map.addControl(zoomButtons, "bottom-right");
   });
-
-  map.addControl(new maplibregl.AttributionControl({ compact: true }), "bottom-right");
-  map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "bottom-right");
+  function collapseAttribution() {
+    const el = map.getContainer().querySelector(".maplibregl-ctrl-attrib");
+    if (el) el.classList.remove("maplibregl-compact-show");
+  }
 
   const hoverCapable = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
 
@@ -199,7 +196,27 @@
   let hoverId       = null;
   let activeProject = null;   // kept so a theme swap can repaint the card accent
 
+  // Career timeline. null shows every project; a year shows the projects
+  // started by then, with finished ones faded.
+  let yearCap = null;
+  const NOW_YEAR = 2026;
+
+  function yearsOf(p) {
+    const s = String(p.years || "");
+    const nums = (s.match(/\d{4}/g) || []).map(Number);
+    const start = nums[0] || NOW_YEAR;
+    const end = /present/i.test(s) ? NOW_YEAR : (nums[1] || start);
+    return { start: start, end: end };
+  }
+  const YEARS = {};
+  PROJECTS.forEach((p) => { YEARS[p.id] = yearsOf(p); });
+  const FIRST_YEAR = Math.min.apply(null, PROJECTS.map((p) => YEARS[p.id].start));
+  const LAST_YEAR = Math.max.apply(null, PROJECTS.map((p) => YEARS[p.id].end));
+
+  function isPast(p) { return yearCap !== null && YEARS[p.id].end < yearCap; }
+
   function matches(p) {
+    if (yearCap !== null && YEARS[p.id].start > yearCap) return false;
     if (currentType !== "All" && p.type !== currentType) return false;
     if (!query) return true;
     const hay = (p.name + " " + p.owner + " " + p.place + " " + p.type + " " + p.desc).toLowerCase();
@@ -221,8 +238,21 @@
       features: list.map((p) => ({
         type: "Feature",
         id: p.id,
-        properties: { id: p.id, name: p.name, type: p.type, r: radiusFor(p) },
+        properties: { id: p.id, name: p.name, type: p.type, r: radiusFor(p), past: isPast(p) },
         geometry: { type: "Point", coordinates: [p.lng, p.lat] },
+      })),
+    };
+  }
+
+  // Pipelines are drawn as their routes as well as a pin. Routes come from
+  // data.js and are simplified tracings, not survey lines.
+  function routeCollection(list) {
+    return {
+      type: "FeatureCollection",
+      features: list.filter((p) => p.route && p.route.length > 1).map((p) => ({
+        type: "Feature",
+        properties: { id: p.id, type: p.type, planned: !!p.routePlanned, past: isPast(p) },
+        geometry: { type: "LineString", coordinates: p.route },
       })),
     };
   }
@@ -252,6 +282,43 @@
   // Flatten the basemap's own place names to a single grey so nothing on the
   // map competes with the project pins for colour. Runs after every style load,
   // since a style swap restores the vendor's own label colours and names.
+  // Water and space colours for the globe, per theme. Water is a soft
+  // blue-grey rather than the style's flat grey; "space" is what shows round
+  // the globe.
+  const SURFACE = {
+    light: { water: "#D3DEE5", waterway: "#C3D1DA", space: "#EEF1F4",
+             sky: "#E6EEF4", horizon: "#FFFFFF", fog: "#F4F7F9" },
+    dark:  { water: "#131B23", waterway: "#16202A", space: "#07090C",
+             sky: "#0E1620", horizon: "#22303E", fog: "#0B1016" },
+  };
+
+  // Quieter basemap: no ocean names, no city names at world view, softer
+  // water, and the globe projection with a faint atmosphere at its rim.
+  function styleBasemap() {
+    const style = map.getStyle();
+    if (!style || !style.layers) return;
+    const c = SURFACE[theme];
+    style.layers.forEach(function (layer) {
+      const src = layer["source-layer"];
+      try {
+        if (src === "water_name") map.setLayerZoomRange(layer.id, 6, 24);
+        if (src === "place" && /city|town|village|state/.test(layer.id)) {
+          map.setLayerZoomRange(layer.id, Math.max(layer.minzoom || 0, 4.5), layer.maxzoom || 24);
+        }
+        if (layer.type === "fill" && src === "water") map.setPaintProperty(layer.id, "fill-color", c.water);
+        if (layer.type === "line" && src === "waterway") map.setPaintProperty(layer.id, "line-color", c.waterway);
+      } catch (e) { /* layer without that property; skip */ }
+    });
+    try { map.setProjection({ type: "globe" }); } catch (e) { /* older engine: stays flat */ }
+    try {
+      map.setSky({
+        "sky-color": c.sky, "horizon-color": c.horizon, "fog-color": c.fog,
+        "sky-horizon-blend": 0.6, "horizon-fog-blend": 0.6, "fog-ground-blend": 0.8,
+        "atmosphere-blend": ["interpolate", ["linear"], ["zoom"], 0, 1, 5, 1, 7, 0],
+      });
+    } catch (e) { /* sky not supported; the globe still works */ }
+  }
+
   function greyBasemapLabels() {
     const style = map.getStyle();
     if (!style || !style.layers) return;
@@ -272,58 +339,151 @@
     });
   }
 
+  // Project types in list order, for the per-type counts kept on clusters.
+  const TYPE_KEYS = TYPES.filter((t) => t !== "All");
+
+  // Pins, routes and clusters fade in after the opening camera move.
+  let introDone = false;
+  function pinOpacity()   { return introDone ? ["case", ["get", "past"], 0.35, 1] : 0; }
+  function routeOpacity() { return introDone ? ["case", ["get", "past"], 0.25, 0.85] : 0; }
+  function clusterOpacity() { return introDone ? 1 : 0; }
+
+  function showProjectLayers() {
+    introDone = true;
+    const set = (id, prop, v) => { if (map.getLayer(id)) map.setPaintProperty(id, prop, v); };
+    set("pins", "circle-opacity", pinOpacity());
+    set("pins", "circle-stroke-opacity", pinOpacity());
+    set("clusters", "circle-opacity", clusterOpacity());
+    set("clusters", "circle-stroke-opacity", clusterOpacity());
+    set("cluster-count", "text-opacity", clusterOpacity());
+    set("routes", "line-opacity", routeOpacity());
+    set("routes-planned", "line-opacity", routeOpacity());
+    set("routes-casing", "line-opacity", introDone ? 0.7 : 0);
+  }
+
   function addProjectLayers() {
     // Idempotent: a style swap wipes sources and layers, and this also runs on
     // first load, so tear down anything left over before rebuilding.
-    ["cluster-count", "clusters", "pins"].forEach(function (id) {
-      if (map.getLayer(id)) map.removeLayer(id);
+    ["cluster-count", "clusters", "pins", "pins-glow", "routes", "routes-planned", "routes-casing"]
+      .forEach(function (id) { if (map.getLayer(id)) map.removeLayer(id); });
+    ["projects", "routes"].forEach(function (id) { if (map.getSource(id)) map.removeSource(id); });
+
+    const list = visibleProjects();
+    const palette = TYPE_COLOR[theme];
+    const halo = theme === "dark" ? "#15181C" : "#FFFFFF";
+    const fade = { duration: reduceMotion ? 0 : 700 };
+
+    // Each cluster counts its projects per type, so its dot can carry the
+    // colours of what is inside instead of a heavy grey badge.
+    const clusterProperties = {};
+    TYPE_KEYS.forEach((t, i) => {
+      clusterProperties["t" + i] = ["+", ["case", ["==", ["get", "type"], t], 1, 0]];
     });
-    if (map.getSource("projects")) map.removeSource("projects");
 
     map.addSource("projects", {
       type: "geojson",
-      data: featureCollection(visibleProjects()),
+      data: featureCollection(list),
       cluster: true,
-      // Deliberately small: the world view IS the message, so only points that
-      // genuinely collide merge (NorthMet / Sunrise sit 45 km apart). A large
-      // radius would collapse the global footprint into three grey blobs.
+      // Only points that genuinely collide merge (NorthMet / Sunrise sit
+      // about 10 km apart).
       clusterMaxZoom: 6,
       clusterRadius: 12,
+      clusterProperties: clusterProperties,
       promoteId: "id",
     });
+    map.addSource("routes", { type: "geojson", data: routeCollection(list) });
 
-    const halo = theme === "dark" ? "#15181C" : "#FFFFFF";
-
+    // Routes: a soft casing, then the line in the project's type colour.
+    // Planned-but-unbuilt routes are dashed.
+    const routeWidth = ["interpolate", ["linear"], ["zoom"], 0, 1.4, 4, 2.2, 8, 3.5];
     map.addLayer({
-      id: "clusters",
-      type: "circle",
-      source: "projects",
-      filter: ["has", "point_count"],
+      id: "routes-casing", type: "line", source: "routes",
+      layout: { "line-cap": "round", "line-join": "round" },
       paint: {
-        "circle-color": theme === "dark" ? "#8FA3B0" : "#3F4A52",
-        "circle-radius": ["step", ["get", "point_count"], 13, 3, 16, 6, 19],
-        "circle-stroke-width": 2.5,
-        "circle-stroke-color": halo,
+        "line-color": halo,
+        "line-width": ["interpolate", ["linear"], ["zoom"], 0, 3.4, 4, 4.6, 8, 6.5],
+        "line-opacity": introDone ? 0.7 : 0,
+        "line-opacity-transition": fade,
+      },
+    });
+    map.addLayer({
+      id: "routes", type: "line", source: "routes",
+      filter: ["!", ["get", "planned"]],
+      layout: { "line-cap": "round", "line-join": "round" },
+      paint: {
+        "line-color": colorExpression(), "line-width": routeWidth,
+        "line-opacity": routeOpacity(), "line-opacity-transition": fade,
+      },
+    });
+    map.addLayer({
+      id: "routes-planned", type: "line", source: "routes",
+      filter: ["get", "planned"],
+      layout: { "line-cap": "butt", "line-join": "round" },
+      paint: {
+        "line-color": colorExpression(), "line-width": routeWidth,
+        "line-dasharray": [2, 1.6],
+        "line-opacity": routeOpacity(), "line-opacity-transition": fade,
       },
     });
 
+    // Cluster fill = first type present; ring = last type present when the
+    // cluster mixes two types, otherwise the usual white halo.
+    const present = (i) => [">", ["get", "t" + i], 0];
+    const firstColor = ["case"], lastColor = ["case"];
+    TYPE_KEYS.forEach((t, i) => { firstColor.push(present(i), palette[t]); });
+    TYPE_KEYS.slice().reverse().forEach((t) => {
+      const i = TYPE_KEYS.indexOf(t); lastColor.push(present(i), palette[t]);
+    });
+    firstColor.push("#6B7280"); lastColor.push(halo);
+    const kinds = ["+"].concat(TYPE_KEYS.map((t, i) => ["min", 1, ["get", "t" + i]]));
+    const mixed = [">", kinds, 1];
+
     map.addLayer({
-      id: "cluster-count",
-      type: "symbol",
-      source: "projects",
+      id: "clusters", type: "circle", source: "projects",
+      filter: ["has", "point_count"],
+      paint: {
+        "circle-color": firstColor,
+        "circle-radius": ["step", ["get", "point_count"], 10, 3, 13, 6, 16],
+        "circle-stroke-width": ["case", mixed, 4, 2.5],
+        "circle-stroke-color": ["case", mixed, lastColor, halo],
+        "circle-opacity": clusterOpacity(), "circle-opacity-transition": fade,
+        "circle-stroke-opacity": clusterOpacity(), "circle-stroke-opacity-transition": fade,
+      },
+    });
+    map.addLayer({
+      id: "cluster-count", type: "symbol", source: "projects",
       filter: ["has", "point_count"],
       layout: {
         "text-field": ["get", "point_count_abbreviated"],
         "text-font": ["Noto Sans Bold"],
-        "text-size": 12,
+        "text-size": 11,
+        "text-allow-overlap": true,
       },
-      paint: { "text-color": theme === "dark" ? "#15181C" : "#FFFFFF" },
+      paint: {
+        "text-color": theme === "dark" ? "#15181C" : "#FFFFFF",
+        "text-opacity": clusterOpacity(), "text-opacity-transition": fade,
+      },
     });
 
+    // Soft colour glow under the hovered or open pin.
     map.addLayer({
-      id: "pins",
-      type: "circle",
-      source: "projects",
+      id: "pins-glow", type: "circle", source: "projects",
+      filter: ["!", ["has", "point_count"]],
+      paint: {
+        "circle-color": colorExpression(),
+        "circle-radius": ["*", ["get", "r"], 2.6],
+        "circle-blur": 0.8,
+        "circle-opacity": [
+          "case",
+          ["boolean", ["feature-state", "active"], false], 0.45,
+          ["boolean", ["feature-state", "hover"], false], 0.3,
+          0,
+        ],
+        "circle-opacity-transition": { duration: reduceMotion ? 0 : 220 },
+      },
+    });
+    map.addLayer({
+      id: "pins", type: "circle", source: "projects",
       filter: ["!", ["has", "point_count"]],
       paint: {
         "circle-color": colorExpression(),
@@ -336,13 +496,18 @@
         "circle-stroke-width": 2.5,
         "circle-stroke-color": halo,
         "circle-radius-transition": { duration: reduceMotion ? 0 : 180 },
+        "circle-opacity": pinOpacity(), "circle-opacity-transition": fade,
+        "circle-stroke-opacity": pinOpacity(), "circle-stroke-opacity-transition": fade,
       },
     });
   }
 
   function refreshMapData() {
+    const list = visibleProjects();
     const src = map.getSource("projects");
-    if (src) src.setData(featureCollection(visibleProjects()));
+    if (src) src.setData(featureCollection(list));
+    const routes = map.getSource("routes");
+    if (routes) routes.setData(routeCollection(list));
   }
 
   /* ---- 5. HOVER PREVIEW + CLUSTER LIST ------------------------------------ */
@@ -515,7 +680,7 @@
     function dotRadius(f) {
       if (f.properties.point_count) {
         const n = f.properties.point_count;
-        return n >= 6 ? 19 : n >= 3 ? 16 : 13;
+        return n >= 6 ? 16 : n >= 3 ? 13 : 10;
       }
       return f.properties.r || 8;
     }
@@ -574,8 +739,101 @@
   clearEl.addEventListener("click", function () {
     searchEl.value = "";
     query = "";
+    stopTimeline();
+    yearCap = null;
+    paintTimeline();
     applyFilter("All");
   });
+
+  /* ---- 6b. CAREER TIMELINE ------------------------------------------------ */
+  // Drag to any year, or press play: projects light up in the order Aaron
+  // worked on them, finished ones fade, and the globe turns to new ones on
+  // its far side. At the end everything is shown again.
+
+  const tlEl    = document.getElementById("timeline");
+  const tlRange = document.getElementById("tl-range");
+  const tlYear  = document.getElementById("tl-year");
+  const tlPlay  = document.getElementById("tl-play");
+  tlRange.min = FIRST_YEAR;
+  tlRange.max = LAST_YEAR;
+  document.getElementById("tl-first").textContent = FIRST_YEAR;
+  document.getElementById("tl-last").textContent = LAST_YEAR;
+
+  let tlTimer = null;
+
+  function paintTimeline() {
+    const y = yearCap === null ? LAST_YEAR : yearCap;
+    tlRange.value = y;
+    const pct = (y - FIRST_YEAR) / Math.max(1, LAST_YEAR - FIRST_YEAR) * 100;
+    tlRange.style.setProperty("--pct", pct + "%");
+    tlYear.textContent = yearCap === null ? "All years" : String(yearCap);
+    tlEl.classList.toggle("is-set", yearCap !== null);
+    tlEl.classList.toggle("is-playing", !!tlTimer);
+    tlPlay.setAttribute("aria-label", tlTimer ? "Pause career timeline" : "Play career timeline");
+  }
+
+  function setYear(y) {
+    yearCap = (y === null || y >= LAST_YEAR) ? null : y;
+    if (activeProject && !matches(activeProject)) closeCard();
+    syncAll({ frame: false });
+    paintTimeline();
+  }
+
+  function stopTimeline() {
+    if (tlTimer) { clearTimeout(tlTimer); tlTimer = null; }
+    paintTimeline();
+  }
+
+  // Turn the globe only when a newly started project is round the back.
+  function lookAt(list) {
+    if (!list.length) return;
+    const c = map.getCenter().toArray();
+    const target = sphericalCenter(list);
+    const far = list.some((p) => angleBetween(c, [p.lng, p.lat]) > 55);
+    if (far) map.easeTo({ center: target, zoom: homeCamera().zoom, duration: reduceMotion ? 0 : 900 });
+  }
+
+  function playFrom(y) {
+    const started = PROJECTS.filter((p) => YEARS[p.id].start === y &&
+      (currentType === "All" || p.type === currentType));
+    yearCap = y;               // even the last year stays a year, not "All years"
+    if (activeProject && !matches(activeProject)) closeCard();
+    syncAll({ frame: false });
+    lookAt(started);
+    started.forEach((p) => {
+      map.setFeatureState({ source: "projects", id: p.id }, { hover: true });
+      setTimeout(() => map.setFeatureState({ source: "projects", id: p.id }, { hover: false }), 900);
+    });
+    if (y >= LAST_YEAR) {
+      tlTimer = setTimeout(function () {
+        tlTimer = null;
+        setYear(null);
+        frameTo(PROJECTS);
+      }, 1200);
+      paintTimeline();
+      return;
+    }
+    tlTimer = setTimeout(() => playFrom(y + 1), started.length ? 1000 : 260);
+    paintTimeline();
+  }
+
+  tlPlay.addEventListener("click", function () {
+    if (tlTimer) { stopTimeline(); return; }
+    closeCard();
+    const start = (yearCap === null || yearCap >= LAST_YEAR) ? FIRST_YEAR : yearCap + 1;
+    if (start === FIRST_YEAR) map.easeTo(Object.assign(homeCamera(), { duration: reduceMotion ? 0 : 700 }));
+    tlTimer = -1;              // marks "playing" until the first step runs
+    paintTimeline();
+    playFrom(start);
+  });
+
+  tlRange.addEventListener("input", function () {
+    const y = parseInt(tlRange.value, 10);   // read before stopTimeline repaints
+    stopTimeline();
+    setYear(y);
+  });
+
+  paintTimeline();
 
   railToggle.addEventListener("click", function () {
     const open = railEl.classList.toggle("is-open");
@@ -637,8 +895,9 @@
 
     railCountEl.textContent =
       list.length + (list.length === 1 ? " project" : " projects") +
-      (currentType === "All" ? "" : " in " + currentType);
-    clearEl.hidden = currentType === "All" && !query;
+      (currentType === "All" ? "" : " in " + currentType) +
+      (yearCap === null ? "" : " by " + yearCap);
+    clearEl.hidden = currentType === "All" && !query && yearCap === null;
 
     if (!list.length) {
       const empty = document.createElement("p");
@@ -680,7 +939,23 @@
         meta.className = "rail__meta";
         meta.textContent = p.place + " · " + yearsLabel(p);
 
-        b.append(name, meta);
+        // Small photo beside each name, so the list reads as a portfolio.
+        const thumb = document.createElement("span");
+        thumb.className = "rail__thumb";
+        if (p.photo) {
+          const img = new Image();
+          img.src = "images/" + p.photo;
+          img.alt = "";
+          img.loading = "lazy";
+          img.decoding = "async";
+          img.onerror = function () { img.remove(); };
+          thumb.appendChild(img);
+        }
+        const text = document.createElement("span");
+        text.className = "rail__text";
+        text.append(name, meta);
+        b.append(thumb, text);
+        if (isPast(p)) b.classList.add("is-past");
         b.addEventListener("click", () => openCard(p, { fly: true }));
         if (hoverCapable) {
           b.addEventListener("mouseenter", () => { setHover(p.id); showTip(p); });
@@ -695,63 +970,91 @@
 
   /* ---- 7. FRAMING --------------------------------------------------------- */
 
-  // Longitudes re-based to start just after the widest empty stretch of ocean,
-  // so a set that straddles the Pacific reads as one run (e.g. 115 to 210).
-  function unwrapLngs(list) {
-    const lngs = list.map((p) => p.lng).sort((a, b) => a - b);
-    let gap = 360 - (lngs[lngs.length - 1] - lngs[0]), start = 0;
-    for (let i = 1; i < lngs.length; i++) {
-      if (lngs[i] - lngs[i - 1] > gap) { gap = lngs[i] - lngs[i - 1]; start = i; }
-    }
-    return lngs.slice(start).concat(lngs.slice(0, start).map((g) => g + 360));
+  // Globe framing. MapLibre's own fitBounds thinks in flat longitude and
+  // latitude boxes, which goes wrong for sets that wrap the date line or span
+  // half the planet, so these work in angles on the sphere instead.
+  const RAD = Math.PI / 180;
+
+  function toVec(lng, lat) {
+    return [Math.cos(lat * RAD) * Math.cos(lng * RAD),
+            Math.cos(lat * RAD) * Math.sin(lng * RAD),
+            Math.sin(lat * RAD)];
+  }
+  function angleBetween(a, b) {   // degrees between two [lng, lat] points
+    const u = toVec(a[0], a[1]), v = toVec(b[0], b[1]);
+    const d = Math.max(-1, Math.min(1, u[0] * v[0] + u[1] * v[1] + u[2] * v[2]));
+    return Math.acos(d) / RAD;
+  }
+  function sphericalCenter(list) {
+    const m = [0, 0, 0];
+    list.forEach((p) => { const v = toVec(p.lng, p.lat); m[0] += v[0]; m[1] += v[1]; m[2] += v[2]; });
+    const n = Math.hypot(m[0], m[1], m[2]) || 1;
+    return [Math.atan2(m[1], m[0]) / RAD, Math.asin(m[2] / n) / RAD];
   }
 
-  // Phone framing. MapLibre always makes the world fill the screen top to
-  // bottom, which on a portrait phone caps how far out it can zoom. When the
-  // set is wider than that, centre on the window that holds the most projects
-  // instead of the arithmetic middle, which used to leave only Türkiye showing.
-  function frameNarrow(list, animate) {
-    const box = map.getContainer().getBoundingClientRect();
-    const pad = 28;
-    const zFloor = Math.max(map.getMinZoom(), Math.log2(box.height / 512));
-    const lngs = unwrapLngs(list);
-    const lats = list.map((p) => p.lat);
-    const b = new maplibregl.LngLatBounds(
-      [lngs[0], Math.min.apply(null, lats)],
-      [lngs[lngs.length - 1], Math.max.apply(null, lats)]
-    );
-    const duration = animate === false || reduceMotion ? 0 : 800;
-    const cam = map.cameraForBounds(b, { padding: pad, maxZoom: 7 });
-    if (cam && cam.zoom >= zFloor - 0.01) {
-      map.easeTo({ center: cam.center, zoom: cam.zoom, duration: duration });
-      return;
+  // Zoom at which the globe's on-screen radius is r px, around a given
+  // centre. Measured on the live map (camera moved, measured, put back)
+  // rather than estimated, because MapLibre scales its globe by latitude
+  // and zoom in ways a formula gets wrong.
+  function measureRadius() {
+    const c = map.getCenter();
+    const lat2 = c.lat > 0 ? c.lat - 20 : c.lat + 20;
+    const p1 = map.project([c.lng, c.lat]), p2 = map.project([c.lng, lat2]);
+    return Math.hypot(p2.x - p1.x, p2.y - p1.y) / Math.sin(20 * RAD);
+  }
+  function zoomForRadius(r, center) {
+    const saved = { center: map.getCenter(), zoom: map.getZoom() };
+    let z = map.getZoom();
+    for (let i = 0; i < 4; i++) {
+      map.jumpTo({ center: center || saved.center, zoom: z });
+      z = z + Math.log2(r / measureRadius());
     }
-    const span = 360 * (box.width - 2 * pad) / (512 * Math.pow(2, zFloor));
-    const ring = lngs.concat(lngs.map((g) => g + 360));
-    let bestStart = lngs[0], bestCount = 0;
-    lngs.forEach(function (g) {
-      const n = ring.filter((h) => h >= g && h <= g + span).length;
-      if (n > bestCount) { bestCount = n; bestStart = g; }
-    });
-    map.easeTo({ center: [bestStart + span / 2, 20], zoom: zFloor, duration: duration });
+    map.jumpTo(saved);
+    return z;
+  }
+
+  // Space the camera must leave for a docked card or bottom sheet.
+  function framePadding() {
+    const box = map.getContainer().getBoundingClientRect();
+    const pad = NARROW.matches ? 28 : Math.max(48, Math.min(90, Math.round(box.width * 0.06)));
+    return { top: pad, right: pad, bottom: pad + (NARROW.matches ? 64 : 70), left: pad };
+  }
+
+  function homeCamera() {
+    const box = map.getContainer().getBoundingClientRect();
+    // The focus area (Alaska to Toronto, and Sakhalin) is about 47 degrees
+    // either side of the centre. Size the globe so that ring fills the
+    // shorter side of the map, which leaves the far rim just off-screen.
+    // On a phone the width is the limit, so size for the width alone.
+    const portrait = NARROW.matches || box.height > box.width;
+    const fit = portrait ? 0.45 * box.width
+                         : Math.min(0.40 * box.width, 0.62 * box.height);
+    const zoom = zoomForRadius(fit / Math.sin(47 * RAD), HOME_CENTER);
+    return { center: HOME_CENTER, zoom: Math.max(0, Math.min(zoom, 5)) };
+  }
+
+  function isHomeSet(list) {
+    return list.length === PROJECTS.length;
   }
 
   function frameTo(list, animate) {
     if (!list.length) return;
-    if (NARROW.matches) { frameNarrow(list, animate); return; }
-    const b = new maplibregl.LngLatBounds();
-    list.forEach((p) => b.extend([p.lng, p.lat]));
-    map.fitBounds(b, {
-      padding: framePadding(),
-      maxZoom: 7,
-      duration: animate === false || reduceMotion ? 0 : 800,
-    });
-  }
-
-  function framePadding() {
+    const duration = animate === false || reduceMotion ? 0 : 1100;
+    if (isHomeSet(list)) {
+      map.easeTo(Object.assign(homeCamera(), { duration: duration }));
+      return;
+    }
+    const center = list.length === 1 ? [list[0].lng, list[0].lat] : sphericalCenter(list);
+    // Never look straight down at a pole: it turns the continents sideways.
+    if (list.length > 1) center[1] = Math.max(-55, Math.min(58, center[1]));
+    const spread = Math.max(1.5, ...list.map((p) => angleBetween(center, [p.lng, p.lat])));
     const box = map.getContainer().getBoundingClientRect();
-    const pad = Math.max(48, Math.min(90, Math.round(box.width * 0.06)));
-    return { top: pad, right: pad, bottom: pad, left: pad };
+    const pad = framePadding();
+    const avail = Math.min(box.width - pad.left - pad.right, box.height - pad.top - pad.bottom) / 2;
+    // Points spread[deg] from the centre sit R*sin(spread) px out on screen.
+    const r = avail / Math.sin(Math.min(spread, 89) * RAD);
+    const zoom = Math.max(0, Math.min(6, zoomForRadius(r, center)));
+    map.easeTo({ center: center, zoom: zoom, duration: duration });
   }
 
   /* ---- 8. PROJECT CARD ---------------------------------------------------- */
@@ -832,6 +1135,7 @@
 
   function openCard(p, opts) {
     opts = opts || {};
+    if (tlTimer) stopTimeline();
     const wasOpen = !!activeProject;
     activeProject = p;
     setMedia(p);
@@ -849,6 +1153,7 @@
 
     if (!wasOpen) setExpanded(false);   // phones open at half height
     cardEl.classList.add("is-open");
+    document.getElementById("project-map-app").classList.add("has-card");
     cardEl.setAttribute("aria-hidden", "false");
 
     setActive(p.id);
@@ -881,6 +1186,7 @@
     if (!activeProject) return;
     activeProject = null;
     cardEl.classList.remove("is-open");
+    document.getElementById("project-map-app").classList.remove("has-card");
     cardEl.setAttribute("aria-hidden", "true");
     setActive(null);
     if (!(opts && opts.fromHash)) writeHash(null);
@@ -1001,7 +1307,7 @@
     // Phones get the native share sheet (Messages, Mail, LinkedIn…);
     // desktops copy the link.
     if (navigator.share && !hoverCapable) {
-      navigator.share({ title: p.name + " | Aaron Ranjbaran", url: url }).catch(function () {});
+      navigator.share({ title: p.name, url: url }).catch(function () {});
       return;
     }
     copyText(url).then(() => toast("Link copied"), () => toast(url));
@@ -1145,6 +1451,7 @@
   let wired = false;
 
   function onStyleReady() {
+    styleBasemap();
     greyBasemapLabels();
     addProjectLayers();
     // Layer-scoped handlers survive a style swap and rebind to the new layer
@@ -1153,15 +1460,47 @@
     if (activeId) map.setFeatureState({ source: "projects", id: activeId }, { active: true });
   }
 
+  // Header figures count up from zero once, on first load.
+  function countUp() {
+    if (reduceMotion) return;
+    const t0 = performance.now(), dur = 1100;
+    const cells = Array.from(document.querySelectorAll("#rail-stats dd")).map(function (dd) {
+      const m = String(dd.dataset.final).match(/^(\D*)([\d.]+)(\D*)$/);
+      return m ? { dd: dd, pre: m[1], n: parseFloat(m[2]), post: m[3] } : null;
+    }).filter(Boolean);
+    (function tick(now) {
+      const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+      cells.forEach((c) => { c.dd.textContent = c.pre + Math.round(c.n * e) + c.post; });
+      if (k < 1) requestAnimationFrame(tick);
+      else cells.forEach((c) => { c.dd.textContent = c.dd.dataset.final; });
+    })(t0);
+  }
+
   map.on("load", function () {
     onStyleReady();
     renderStats();
     renderRail();
-    frameTo(PROJECTS, false);
+    collapseAttribution();
     // A shared link (…/#project-id) opens straight onto that project.
     const linked = projectFromHash();
-    if (linked) openCard(linked, { fly: true, fromHash: true });
+    const home = homeCamera();
+    if (linked || reduceMotion) {
+      map.jumpTo(home);
+      showProjectLayers();
+      if (linked) openCard(linked, { fly: true, fromHash: true });
+      return;
+    }
+    // Opening: the globe turns and settles over the North Pacific, then the
+    // pins and routes fade in while the header figures count up.
+    map.jumpTo({ center: [home.center[0] + 40, home.center[1] - 8], zoom: home.zoom - 0.9 });
+    map.easeTo({
+      center: home.center, zoom: home.zoom, duration: 2000,
+      easing: (t) => 1 - Math.pow(1 - t, 3),
+    });
+    map.once("moveend", function () { showProjectLayers(); });
+    countUp();
   });
+  window.addEventListener("resize", collapseAttribution);
 
   /* ---- 11. BACKGROUND SWITCHER -------------------------------------------- */
 

@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="color-scheme" content="light dark" />
-  <title>Aaron Ranjbaran — Key Projects Map</title>
+  <title>Key Projects Map</title>
   <meta name="description" content="Fifteen major engineering and construction projects across LNG, pipelines, mining, transport and buildings." />
 
   <!-- Inter, self-hosted. One file, same origin, no third-party round trip. -->
@@ -44,7 +44,7 @@
     <!-- TOP BAR: rail toggle (narrow), category filter, background switch -->
     <header class="filter-bar">
       <button class="rail-toggle" id="rail-toggle" type="button"
-              aria-controls="rail" aria-expanded="false">
+              aria-controls="rail" aria-expanded="false" aria-label="Projects">
         <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor"
              stroke-width="1.7" stroke-linecap="round">
           <path d="M4 6h16M4 12h16M4 18h16"/>
@@ -53,7 +53,7 @@
       </button>
       <!-- Identity for narrow layouts, where the rail (and its header) is hidden -->
       <div class="bar-id">
-        <p class="bar-id__name">Aaron Ranjbaran</p>
+        <p class="bar-id__name">Key projects</p>
         <p class="bar-id__role" id="bar-role">Key engineering and construction projects</p>
       </div>
       <div class="filter-bar__chips" id="filter-chips" role="group"
@@ -90,7 +90,7 @@
       <aside class="rail" id="rail" aria-label="Projects">
 
         <header class="rail__head">
-          <h1 class="rail__name">Aaron Ranjbaran</h1>
+          <h1 class="rail__name">Key projects</h1>
           <p class="rail__role">Key engineering and construction projects</p>
           <dl class="rail__stats" id="rail-stats"><!-- injected by app.js --></dl>
         </header>
@@ -118,7 +118,23 @@
       </aside>
 
       <!-- MAP -->
-      <div id="map" aria-label="Map of Aaron Ranjbaran's key projects"></div>
+      <div id="map" aria-label="Map of key projects"></div>
+
+      <!-- CAREER TIMELINE: drag or play through 2001 to today -->
+      <div class="timeline" id="timeline" role="group" aria-label="Career timeline">
+        <button class="timeline__play" id="tl-play" type="button" aria-label="Play career timeline">
+          <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M8 5.5v13l10.5-6.5z"/></svg>
+          <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z"/></svg>
+        </button>
+        <div class="timeline__track">
+          <input class="timeline__range" id="tl-range" type="range" step="1"
+                 aria-label="Show projects up to year" />
+          <div class="timeline__ends" aria-hidden="true">
+            <span id="tl-first"></span><span id="tl-last"></span>
+          </div>
+        </div>
+        <output class="timeline__year" id="tl-year" for="tl-range" aria-live="polite"></output>
+      </div>
     </div>
 
     <!-- PROJECT CARD (hidden until a project is selected) -->
