@@ -5,6 +5,21 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Pneuma Solutions | Owner-side leadership for capital projects</title>
   <meta name="description" content="Owner-side leadership for capital projects, from concept through operations. 25+ years across energy, resources, life sciences and infrastructure." />
+  <link rel="canonical" href="https://www.pneumasolutions.org/" />
+  <link rel="icon" href="favicon.ico" sizes="any" />
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
+  <meta name="theme-color" content="#132a33" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Pneuma Solutions" />
+  <meta property="og:url" content="https://www.pneumasolutions.org/" />
+  <meta property="og:title" content="Pneuma Solutions | Owner-side leadership for capital projects" />
+  <meta property="og:description" content="25+ years delivering energy, resources, life sciences and infrastructure projects for Shell, Chevron, Bayer and public owners." />
+  <meta property="og:image" content="https://www.pneumasolutions.org/assets/og-image.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Pneuma Solutions: owner-side leadership for capital projects" />
+  <meta name="twitter:card" content="summary_large_image" />
   <link rel="preload" href="projects/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin />
   <style>
     @font-face { font-family: "Inter"; src: url("projects/fonts/inter-var.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
@@ -15,31 +30,44 @@
       --max: 1120px;
     }
     * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
+    html { scroll-behavior: smooth; scroll-padding-top: 64px; }
     body { margin: 0; font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); background: var(--paper); line-height: 1.55; -webkit-font-smoothing: antialiased; }
     a { color: inherit; }
+    img { display: block; max-width: 100%; }
     .wrap { max-width: var(--max); margin: 0 auto; padding: 0 24px; }
 
     /* Header */
-    .site-head { position: sticky; top: 0; z-index: 10; background: rgba(255,255,255,.92); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+    .site-head { position: sticky; top: 0; z-index: 10; background: rgba(255,255,255,.92); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
     .site-head .wrap { display: flex; align-items: center; justify-content: space-between; height: 64px; }
-    .brand { font-weight: 650; letter-spacing: -.01em; text-decoration: none; font-size: 18px; }
+    .brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 650; letter-spacing: -.01em; text-decoration: none; font-size: 18px; }
+    .brand svg { width: 27px; height: 28px; color: var(--accent); flex: none; }
     .nav { display: flex; gap: 28px; font-size: 14px; }
     .nav a { text-decoration: none; color: var(--ink-2); }
     .nav a:hover { color: var(--ink); }
+    .menu-btn { display: none; width: 44px; height: 44px; margin-right: -10px; border: 0; background: none; color: var(--ink); cursor: pointer; border-radius: 8px; }
+    .menu-btn svg { width: 22px; height: 22px; }
+    .menu-btn .i-close { display: none; }
+    .menu-btn[aria-expanded="true"] .i-open { display: none; }
+    .menu-btn[aria-expanded="true"] .i-close { display: inline; }
 
     /* Hero */
     .hero { background: linear-gradient(160deg, #132a33 0%, #1f4e5f 100%); color: #fff; }
-    .hero .wrap { padding-top: 112px; padding-bottom: 96px; }
+    .hero .wrap { padding-top: 96px; padding-bottom: 88px; }
+    .hero__grid { display: grid; grid-template-columns: 1.1fr .9fr; gap: 56px; align-items: center; }
     .eyebrow { text-transform: uppercase; letter-spacing: .12em; font-size: 12px; font-weight: 600; opacity: .75; margin: 0 0 20px; }
-    .hero h1 { font-size: clamp(34px, 5vw, 56px); line-height: 1.08; letter-spacing: -.025em; font-weight: 600; margin: 0 0 24px; max-width: 18ch; }
-    .hero p.lede { font-size: 19px; max-width: 58ch; opacity: .88; margin: 0 0 40px; }
+    .hero h1 { font-size: clamp(34px, 4.6vw, 54px); line-height: 1.08; letter-spacing: -.025em; font-weight: 600; margin: 0 0 24px; max-width: 18ch; }
+    .hero p.lede { font-size: 19px; max-width: 46ch; opacity: .88; margin: 0 0 40px; }
+    .hero__photo { margin: 0; position: relative; border-radius: 12px; overflow: hidden; aspect-ratio: 4 / 3.4; box-shadow: 0 24px 60px rgba(0,0,0,.35); }
+    .hero__photo img { width: 100%; height: 100%; object-fit: cover; object-position: 68% 50%; }
+    .hero__photo figcaption { position: absolute; left: 0; right: 0; bottom: 0; padding: 56px 18px 14px; font-size: 13px; line-height: 1.4; background: linear-gradient(rgba(8,20,26,0), rgba(8,20,26,.6) 40%, rgba(8,20,26,.9)); }
+    .hero__photo figcaption b { display: block; font-weight: 600; font-size: 14px; }
+    .hero__photo figcaption span { opacity: .78; }
     .btns { display: flex; gap: 12px; flex-wrap: wrap; }
     .btn { display: inline-block; padding: 13px 22px; border-radius: 6px; font-size: 15px; font-weight: 550; text-decoration: none; }
     .btn--light { background: #fff; color: var(--accent); }
     .btn--ghost { border: 1px solid rgba(255,255,255,.45); color: #fff; }
     .btn--ghost:hover { border-color: #fff; }
-    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; margin-top: 80px; padding-top: 32px; border-top: 1px solid rgba(255,255,255,.18); }
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; margin-top: 72px; padding-top: 32px; border-top: 1px solid rgba(255,255,255,.18); }
     .stat b { display: block; font-size: 30px; font-weight: 600; letter-spacing: -.02em; }
     .stat span { font-size: 13px; opacity: .7; }
 
@@ -57,11 +85,19 @@
 
     /* Work */
     .work { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
-    .card { background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 28px; }
+    .card { background: var(--paper); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; display: flex; flex-direction: column; }
+    .card__photo { position: relative; height: 168px; background: #dfe4e9; }
+    .card__photo img { width: 100%; height: 100%; object-fit: cover; }
+    .credit { position: absolute; right: 8px; bottom: 6px; font-size: 10.5px; color: rgba(255,255,255,.85); text-decoration: none; text-shadow: 0 1px 2px rgba(0,0,0,.6); }
+    .credit:hover { color: #fff; text-decoration: underline; }
+    .card__body { padding: 24px 28px 28px; }
     .card__top { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; margin-bottom: 6px; }
     .card h3 { font-size: 19px; font-weight: 600; margin: 0; letter-spacing: -.01em; }
     .card .scale { font-size: 13px; color: var(--ink-3); white-space: nowrap; }
-    .card .role { font-size: 14px; color: var(--accent); font-weight: 550; margin: 0 0 14px; }
+    .card .role { font-size: 14px; color: var(--accent); font-weight: 550; margin: 0 0 18px; }
+    .figure { display: flex; align-items: baseline; gap: 14px; padding: 14px 0 16px; margin: 0 0 16px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+    .figure b { font-size: 36px; line-height: 1; font-weight: 650; letter-spacing: -.03em; color: var(--accent); white-space: nowrap; }
+    .figure span { font-size: 13.5px; line-height: 1.35; color: var(--ink-2); }
     .card p.body { margin: 0; color: var(--ink-2); font-size: 15px; }
     .earlier { margin-top: 28px; font-size: 15px; color: var(--ink-2); }
 
@@ -70,48 +106,86 @@
     .map-link { display: inline-block; margin-top: 16px; font-size: 15px; font-weight: 550; color: var(--accent); text-decoration: none; }
     .map-link:hover { text-decoration: underline; }
 
-    /* Principal */
-    .principal { display: grid; grid-template-columns: 1.4fr 1fr; gap: 64px; }
+    /* Leadership */
+    .principal { display: grid; grid-template-columns: 280px 1fr; gap: 56px; }
+    .portrait { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 12px; background: #e9ecef; }
+    .person-name { font-size: clamp(26px, 3vw, 34px); letter-spacing: -.02em; font-weight: 600; line-height: 1.15; margin: 0 0 6px; }
+    .person-title, .principal .person-title { font-size: 15px; font-weight: 550; color: var(--accent); margin: 0 0 28px; }
     .principal p { font-size: 17px; color: var(--ink-2); margin: 0 0 18px; }
     .principal p strong { color: var(--ink); font-weight: 600; }
+    .creds { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin-top: 36px; }
     .creds h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .1em; color: var(--ink-3); font-weight: 600; margin: 0 0 10px; }
-    .creds ul { list-style: none; padding: 0; margin: 0 0 28px; }
+    .creds ul { list-style: none; padding: 0; margin: 0; }
     .creds li { padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 15px; }
+    .partner > div:last-child { min-width: 0; }
+    .partner { display: flex; align-items: center; gap: 20px; margin-top: 56px; padding-top: 40px; border-top: 1px solid var(--line); }
+    .initials { width: 72px; height: 72px; border-radius: 50%; background: var(--accent); color: #fff; display: grid; place-items: center; font-weight: 600; font-size: 22px; letter-spacing: .02em; flex: none; }
+    .partner .person-name { font-size: 22px; margin: 0 0 2px; }
+    .partner .person-title { margin: 0 0 6px; }
+    .principal > div:first-child { align-self: start; }
+    .partner a { font-size: 15px; color: var(--ink-2); text-decoration: none; border-bottom: 1px solid var(--line); }
+    .partner a:hover { color: var(--ink); border-color: var(--ink-3); }
+    .partner .sep { color: var(--ink-3); margin: 0 4px; }
 
     /* Contact */
     .contact { background: var(--ink); color: #fff; }
     .contact h2 { margin-bottom: 20px; }
-    .contact p { color: rgba(255,255,255,.75); font-size: 17px; margin: 0 0 32px; max-width: 52ch; }
-    .contact .links { display: flex; gap: 32px; flex-wrap: wrap; font-size: 17px; }
-    .contact .links a { text-decoration: none; border-bottom: 1px solid rgba(255,255,255,.35); padding-bottom: 2px; }
-    .contact .links a:hover { border-color: #fff; }
+    .contact .intro { color: rgba(255,255,255,.75); font-size: 17px; margin: 0 0 40px; max-width: 52ch; }
+    .people { display: grid; grid-template-columns: repeat(2, minmax(0, 360px)); gap: 48px; }
+    .people h3 { font-size: 18px; font-weight: 600; margin: 0 0 2px; }
+    .people .who { font-size: 14px; color: #8fc1cf; margin: 0 0 14px; }
+    .people a { display: inline-block; font-size: 16px; text-decoration: none; border-bottom: 1px solid rgba(255,255,255,.35); padding-bottom: 2px; margin: 0 20px 8px 0; }
+    .people a:hover { border-color: #fff; }
     footer { background: var(--ink); color: rgba(255,255,255,.5); font-size: 13px; padding: 28px 0 40px; border-top: 1px solid rgba(255,255,255,.1); }
+    footer .wrap { display: flex; align-items: center; gap: 10px; }
+    footer svg { width: 18px; height: 19px; color: rgba(255,255,255,.55); }
 
     @media (max-width: 900px) {
       .grid4 { grid-template-columns: repeat(2, 1fr); }
-      .work, .principal { grid-template-columns: 1fr; }
-      .principal { gap: 32px; }
+      .work { grid-template-columns: 1fr; }
+      .hero__grid { grid-template-columns: 1fr; gap: 40px; }
+      .hero__photo { aspect-ratio: 16 / 9; }
+      .principal { grid-template-columns: 220px 1fr; gap: 36px; }
       .stats { grid-template-columns: repeat(2, 1fr); }
       .map-frame { height: 560px; }
     }
     @media (max-width: 600px) {
-      .nav { display: none; }
+      .menu-btn { display: inline-grid; place-items: center; }
+      .nav { display: none; position: absolute; top: 64px; left: 0; right: 0; flex-direction: column; gap: 0; padding: 8px 24px 16px; background: #fff; border-bottom: 1px solid var(--line); box-shadow: 0 12px 24px rgba(20,24,31,.08); }
+      .nav.open { display: flex; }
+      .nav a { padding: 14px 0; font-size: 17px; color: var(--ink); border-bottom: 1px solid var(--line); }
+      .nav a:last-child { border-bottom: 0; }
       .grid4 { grid-template-columns: 1fr; }
       section { padding: 72px 0; }
-      .hero .wrap { padding-top: 80px; padding-bottom: 72px; }
+      .hero .wrap { padding-top: 64px; padding-bottom: 64px; }
+      .stats { margin-top: 48px; }
+      .principal { grid-template-columns: 1fr; gap: 28px; }
+      .portrait { max-width: 200px; }
+      .creds { grid-template-columns: 1fr; gap: 28px; }
+      .people { grid-template-columns: 1fr; gap: 32px; }
+      .card__body { padding: 22px 22px 24px; }
+      .figure b { font-size: 32px; }
     }
   </style>
 </head>
 <body>
 
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="turtle" viewBox="0 0 609 636"><path fill="currentColor" fill-rule="evenodd" d="M154.5 627.1C144.8 623.1 139.3 595.7 143.5 571.9C146.1 556.9 153.0 540.2 162.5 526.0C167.7 518.3 181.1 501.8 182.5 501.3C183.1 501.1 187.0 504.9 191.2 509.7C200.4 520.4 215.1 535.5 224.4 543.8L231.3 550.0L230.7 560.7C230.4 566.8 229.5 573.5 228.6 576.0C224.8 586.3 218.1 592.7 208.2 595.5C203.2 596.9 201.5 598.2 194.5 605.4C186.1 614.2 175.2 621.9 166.0 625.7C160.2 628.1 157.7 628.4 154.5 627.1ZM441.0 624.5C431.2 619.7 423.1 613.8 414.5 605.1C408.8 599.2 406.5 597.7 401.4 596.0C385.3 590.6 378.0 579.4 378.0 560.1L378.0 550.3L383.2 545.9C392.5 538.2 409.0 521.8 418.1 511.3L426.9 501.1L432.5 507.3C440.0 515.6 452.1 533.7 456.5 543.3C465.8 563.3 469.4 582.3 467.2 599.4C465.1 616.1 459.5 626.5 452.0 627.6C449.3 628.0 446.8 627.3 441.0 624.5ZM301.1 622.4C296.5 617.2 288.4 601.9 284.6 591.1C283.1 587.0 282.1 583.6 282.3 583.4C282.5 583.2 286.1 584.4 290.4 586.1C294.7 587.8 300.3 589.4 302.9 589.7C308.0 590.3 316.6 588.3 323.2 584.9L327.0 583.0L326.3 586.2C325.2 592.5 319.7 608.5 316.8 614.5C313.7 620.8 308.5 627.0 306.4 627.0C305.7 627.0 303.4 624.9 301.1 622.4ZM291.5 577.6C278.4 572.3 260.3 562.1 252.7 555.8L250.0 553.5L252.9 549.0C254.5 546.5 257.8 541.3 260.3 537.3L264.9 530.2L273.2 535.7C277.8 538.7 285.9 543.4 291.2 546.1L301.0 551.0L301.0 566.0C301.0 574.3 300.7 581.0 300.2 580.9C299.8 580.9 295.9 579.4 291.5 577.6ZM309.0 566.2L309.0 551.2L316.6 547.6C320.8 545.6 328.8 540.9 334.4 537.2C340.0 533.5 344.8 530.4 345.1 530.2C346.2 529.7 359.1 553.0 358.5 554.0C356.1 557.9 319.3 578.8 311.8 580.6L309.0 581.2L309.0 566.2ZM231.9 537.6C226.2 533.0 216.9 524.5 211.3 518.7C201.6 508.6 187.0 490.4 187.0 488.4C187.0 487.9 191.8 484.4 197.7 480.7L208.4 473.8L210.4 476.7C216.7 485.4 238.6 507.7 252.3 519.6L258.2 524.6L251.3 535.3C247.6 541.1 244.0 545.9 243.4 546.0C242.8 546.0 237.7 542.2 231.9 537.6ZM361.7 539.2C359.3 535.5 356.3 530.6 354.9 528.2L352.5 524.0L357.5 519.8C371.9 507.6 396.5 482.2 401.7 474.1C401.8 473.9 407.1 477.0 413.5 480.9L425.0 488.1L417.3 498.3C407.7 510.8 387.3 531.4 376.2 539.8C371.6 543.2 367.5 546.0 366.9 546.0C366.4 546.0 364.0 543.0 361.7 539.2ZM291.7 536.7C281.2 531.1 267.6 521.8 259.5 514.7L254.6 510.3L259.9 499.9C262.8 494.2 267.5 486.0 270.3 481.7L275.4 474.0L305.5 474.2L335.5 474.5L340.1 481.5C342.7 485.4 347.3 493.4 350.3 499.3L355.9 510.0L350.4 514.8C341.9 522.0 328.5 531.4 318.4 537.0C306.5 543.6 304.5 543.6 291.7 536.7ZM233.9 490.2C226.5 482.6 217.2 471.9 213.2 466.5C205.1 455.6 192.9 436.0 193.5 435.0C193.7 434.6 202.8 431.9 213.6 429.0C232.3 423.9 233.3 423.7 234.3 425.5C238.1 432.3 251.9 451.8 257.6 458.4C269.6 472.1 268.9 469.8 263.2 478.8C260.5 483.0 256.1 490.4 253.5 495.2C250.9 500.1 248.5 504.0 248.0 504.0C247.6 504.0 241.2 497.8 233.9 490.2ZM357.9 496.9C356.0 492.9 351.7 485.4 348.4 480.2L342.2 470.7L348.6 463.3C357.1 453.6 365.9 441.6 371.7 431.9C374.3 427.6 377.1 424.0 378.0 424.0C379.5 424.0 414.9 433.9 416.3 434.7C417.9 435.6 402.5 459.5 390.9 474.1C383.2 483.7 363.7 504.0 362.1 504.0C361.7 504.0 359.8 500.8 357.9 496.9ZM174.5 472.6C163.6 455.8 151.3 430.5 144.3 410.5C141.8 403.3 134.9 377.8 135.3 377.4C136.0 376.7 160.3 372.9 160.7 373.4C161.0 373.7 162.5 378.8 164.1 384.7C170.1 408.0 182.6 435.7 197.7 458.9C200.7 463.5 203.0 467.3 202.8 467.5C202.6 467.6 197.5 470.8 191.4 474.7L180.3 481.7L174.5 472.6ZM418.8 474.3L407.2 466.8L412.5 458.7C429.4 432.6 442.0 403.2 448.4 374.9L449.0 372.3L461.6 374.7C468.6 375.9 474.5 377.1 474.6 377.3C475.2 377.9 468.0 404.3 464.4 414.8C457.7 434.1 446.3 457.4 435.1 474.6L430.5 481.7L418.8 474.3ZM269.7 460.0C261.6 451.3 251.8 438.5 245.5 428.5L240.0 419.8L246.2 408.1C255.7 390.1 260.9 381.0 265.3 374.8L269.3 369.0L305.6 369.0L341.9 369.0L347.9 378.1C351.2 383.1 357.6 394.5 362.1 403.5L370.2 419.7L362.8 431.1C355.3 442.5 349.8 449.7 340.5 460.3L335.5 466.0L305.4 466.0L275.2 466.0L269.7 460.0ZM184.5 417.8C178.3 404.3 172.5 386.9 169.4 372.2C166.4 357.5 164.4 332.7 165.6 324.5L166.5 318.5L178.0 317.8C184.3 317.5 198.9 317.0 210.5 316.8L231.5 316.5L242.0 334.0C247.8 343.6 254.7 354.6 257.2 358.5C261.9 365.3 261.9 365.5 260.3 368.0C255.0 376.0 245.1 393.0 239.9 403.2L233.9 415.0L227.2 417.0C223.5 418.1 214.2 420.7 206.5 422.9C198.8 425.1 191.8 427.1 190.9 427.5C189.7 427.9 188.3 425.8 184.5 417.8ZM402.5 422.4C392.6 419.5 382.7 416.7 380.4 416.1C376.6 415.1 376.1 414.5 373.5 408.8C369.6 400.2 359.8 382.1 353.8 372.8L348.9 365.2L356.4 353.8C360.5 347.6 367.0 336.9 370.9 330.0C374.8 323.1 378.3 317.0 378.7 316.3C379.3 315.4 386.5 315.4 411.0 316.6C437.8 318.0 442.7 318.4 443.9 319.9C445.6 322.0 444.8 350.7 442.5 363.5C439.2 382.4 432.8 402.3 424.7 419.0L420.5 427.6L402.5 422.4ZM132.7 366.8C130.4 357.1 129.5 346.1 129.5 326.5C129.6 303.4 130.4 295.5 134.6 278.8C136.8 269.9 144.2 247.4 145.3 246.4C146.0 245.7 171.0 260.4 171.0 261.5C171.0 262.1 169.7 265.6 168.2 269.5C160.0 289.6 156.0 320.7 158.0 347.8C158.6 355.3 159.3 362.2 159.5 363.1C159.9 364.3 158.1 364.9 149.3 366.4C143.3 367.3 137.3 368.4 135.9 368.6C133.7 369.1 133.2 368.8 132.7 366.8ZM463.0 366.6C455.8 365.3 450.6 363.9 450.7 363.3C452.2 356.0 453.1 337.0 452.6 326.0C451.4 302.6 448.0 284.5 441.9 269.2C440.3 265.1 439.0 261.7 439.0 261.5C439.0 261.0 464.2 245.8 464.4 246.2C465.4 247.9 467.9 254.5 471.1 263.8C481.4 294.2 483.7 328.7 477.9 362.8C477.3 366.2 476.5 369.0 476.1 368.9C475.8 368.9 469.9 367.8 463.0 366.6ZM267.8 359.2C264.9 355.9 257.5 344.4 247.9 328.2L238.1 311.9L239.7 308.2C246.7 291.5 259.6 270.0 270.5 256.8L276.0 250.0L305.4 250.0L334.8 250.0L341.8 259.2C351.5 272.0 359.0 284.2 366.2 299.0L372.3 311.5L369.0 317.7C365.1 325.4 350.1 349.7 345.3 356.2L341.8 361.0L305.6 361.0C272.3 361.0 269.2 360.9 267.8 359.2ZM13.1 317.7C8.6 312.2 7.5 297.3 10.5 282.6C16.0 256.1 32.1 224.4 52.2 200.5C73.7 175.0 95.1 158.1 118.0 148.7C132.7 142.6 141.9 140.6 156.0 140.6C171.0 140.5 178.1 142.5 189.3 150.0C196.0 154.5 206.9 164.6 205.9 165.3C179.8 183.9 163.8 199.9 148.9 222.5C145.7 227.4 142.8 231.9 142.6 232.5C142.4 233.1 141.0 232.8 139.2 231.8C134.6 229.1 131.8 229.6 125.1 234.2C121.8 236.6 115.5 240.9 111.3 243.9C83.5 263.2 68.6 275.5 45.0 298.6C35.4 308.0 26.4 316.4 25.0 317.3C22.1 319.3 14.7 319.5 13.1 317.7ZM585.5 317.8C584.4 317.2 575.8 309.2 566.5 300.1C546.6 280.7 527.5 264.4 510.1 252.2C503.3 247.4 493.9 240.7 489.1 237.2C479.6 230.3 476.9 229.2 473.1 230.7C471.7 231.3 469.8 232.0 469.0 232.4C467.9 232.8 466.5 231.3 464.1 227.2C450.8 205.0 431.6 184.4 412.0 171.2C407.3 168.1 403.4 165.5 403.2 165.4C402.3 164.9 416.1 152.8 422.0 148.9C432.4 142.0 438.0 140.5 453.0 140.6C467.0 140.7 474.7 142.4 490.1 148.5C520.1 160.6 547.8 184.8 571.3 219.8C578.7 230.8 591.0 255.7 594.9 267.7C601.5 287.7 602.8 305.6 598.5 314.5C596.6 318.2 596.2 318.5 592.0 318.7C589.5 318.9 586.6 318.5 585.5 317.8ZM167.0 307.7C167.0 306.1 167.9 300.4 169.0 294.9C175.2 264.6 191.9 237.9 217.7 217.1C227.4 209.2 239.9 201.5 241.1 202.7C241.5 203.1 244.0 207.3 246.6 212.0C249.1 216.7 255.1 226.5 259.7 233.8C267.3 245.6 268.0 247.3 266.8 248.9C266.1 250.0 262.3 255.1 258.3 260.3C249.4 271.9 243.3 282.0 236.4 296.6L231.2 307.8L212.3 308.5C202.0 308.9 187.5 309.5 180.2 309.9L167.0 310.5L167.0 307.7ZM414.0 309.2C398.3 308.5 384.0 307.7 382.2 307.4C379.2 306.9 378.6 306.1 372.7 294.2C363.7 276.1 352.9 259.3 344.3 249.9L341.9 247.3L349.8 234.9C354.1 228.1 360.1 218.0 363.0 212.5C365.9 207.0 368.4 202.4 368.6 202.2C369.0 201.6 377.5 206.3 385.0 211.3C395.1 218.2 411.5 234.2 419.0 244.8C426.6 255.4 433.9 269.7 437.3 280.6C440.6 291.0 443.2 304.0 442.8 307.7L442.5 310.5L414.0 309.2ZM162.3 246.1C156.1 242.4 150.8 239.1 150.4 238.8C149.5 237.8 155.1 228.2 162.3 218.2C173.9 201.9 190.8 185.9 208.0 174.8C216.0 169.6 232.0 161.0 233.7 161.0C234.2 161.0 237.4 166.4 240.8 173.0C247.1 184.9 247.1 185.0 245.4 187.8C244.4 189.6 240.1 192.8 234.2 196.1C213.1 208.1 194.9 224.5 182.6 242.8C178.8 248.4 175.2 253.0 174.6 252.9C174.0 252.9 168.5 249.8 162.3 246.1ZM428.5 243.8C416.4 225.2 390.8 202.5 372.8 194.6C369.4 193.1 366.1 190.7 364.5 188.6L361.9 185.2L368.0 173.9C371.3 167.7 374.0 162.3 374.0 161.8C374.0 160.2 376.9 161.1 386.1 165.8C404.8 175.3 419.2 186.1 433.8 201.5C443.7 211.9 460.0 234.9 460.0 238.3C460.0 238.9 436.3 253.0 435.3 253.0C434.9 253.0 431.8 248.9 428.5 243.8ZM271.2 236.8C265.9 229.6 261.0 221.7 254.0 209.5L248.2 199.2L250.8 195.6C253.5 191.7 254.6 191.3 270.5 187.8C279.3 185.8 283.5 185.6 306.5 185.5C328.2 185.5 333.9 185.8 341.0 187.4C352.2 189.8 355.9 191.4 359.1 195.3L361.8 198.5L359.3 203.5C355.4 211.3 344.5 229.1 339.5 235.9L335.0 242.0L305.0 242.0L275.1 242.0L271.2 236.8ZM248.6 170.5C245.4 163.6 242.9 157.8 243.1 157.5C244.1 156.5 262.2 151.8 270.5 150.4C283.3 148.2 314.3 147.4 328.2 149.0C338.6 150.1 357.6 154.3 364.3 156.9L367.1 158.0L360.9 169.7C357.5 176.2 354.6 181.7 354.4 181.8C354.3 182.0 350.9 181.5 346.8 180.6C321.7 175.2 283.9 175.6 262.0 181.5C259.0 182.3 256.1 183.0 255.5 183.0C254.9 183.0 251.8 177.4 248.6 170.5ZM261.1 135.8C259.6 125.7 257.8 118.4 253.8 106.0C250.9 97.3 250.6 95.3 250.6 83.0C250.5 71.5 250.9 68.4 252.8 62.0C257.6 46.6 265.5 33.4 276.6 22.3C294.2 4.5 311.0 3.7 330.8 19.8C340.5 27.7 352.4 46.8 357.1 62.0C359.1 68.2 359.5 71.6 359.4 82.0C359.4 92.7 359.0 95.8 356.6 103.5C352.2 117.7 350.2 125.5 349.5 132.3C349.2 135.7 348.7 139.7 348.4 141.1L347.9 143.6L340.2 142.1C325.2 139.3 274.9 140.2 263.9 143.6C262.5 144.0 262.0 142.7 261.1 135.8Z"/></symbol>
+  </svg>
+
   <header class="site-head">
     <div class="wrap">
-      <a class="brand" href="#top">Pneuma Solutions</a>
-      <nav class="nav" aria-label="Sections">
+      <a class="brand" href="#top"><svg aria-hidden="true"><use href="#turtle"/></svg>Pneuma Solutions</a>
+      <button class="menu-btn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="site-nav">
+        <svg class="i-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        <svg class="i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+      <nav class="nav" id="site-nav" aria-label="Sections">
         <a href="#approach">Approach</a>
         <a href="#work">Work</a>
         <a href="#map">Map</a>
-        <a href="#principal">Principal</a>
+        <a href="#leadership">Leadership</a>
         <a href="#contact">Contact</a>
       </nav>
     </div>
@@ -120,12 +194,20 @@
   <main id="top">
     <div class="hero">
       <div class="wrap">
-        <p class="eyebrow">Owner-side project leadership</p>
-        <h1>Owner-side leadership for capital projects, from concept through operations.</h1>
-        <p class="lede">25+ years delivering energy, resources, life sciences and infrastructure projects for Shell, Chevron, Bayer and public owners.</p>
-        <div class="btns">
-          <a class="btn btn--light" href="mailto:arash@pneumasolutions.org">Get in touch</a>
-          <a class="btn btn--ghost" href="#map">Explore the project map</a>
+        <div class="hero__grid">
+          <div>
+            <p class="eyebrow">Owner-side project leadership</p>
+            <h1>Owner-side leadership for capital projects, from concept through operations.</h1>
+            <p class="lede">25+ years delivering energy, resources, life sciences and infrastructure projects for Shell, Chevron, Bayer and public owners.</p>
+            <div class="btns">
+              <a class="btn btn--light" href="#contact">Get in touch</a>
+              <a class="btn btn--ghost" href="#map">Explore the project map</a>
+            </div>
+          </div>
+          <figure class="hero__photo">
+            <img src="projects/images/opf-sakhalin.webp" alt="Lunskoye-A gas platform off Sakhalin Island" width="1200" height="600" fetchpriority="high" />
+            <figcaption><b>Shell, Sakhalin</b><span>Lunskoye-A platform, which feeds the OPF compression project</span></figcaption>
+          </figure>
         </div>
         <div class="stats">
           <div class="stat"><b>25+</b><span>Years in capital projects</span></div>
@@ -167,34 +249,58 @@
         <h2>Results on the owner's side.</h2>
         <div class="work">
           <article class="card">
-            <div class="card__top"><h3>Shell, Sakhalin</h3><span class="scale">$1.5B gas compression</span></div>
-            <p class="role">Deputy to the Project Director</p>
-            <p class="body">Helped secure FID from Shell and three JV partners and cut construction cost 30%, which became the contractor's target price on a $700M+ contract. Led a 72-person owner-contractor organization through a ~1,600 peak site workforce, and planned three years of brownfield tie-ins without disrupting production.</p>
+            <div class="card__photo"><img src="projects/images/opf-sakhalin.webp" alt="" loading="lazy" /></div>
+            <div class="card__body">
+              <div class="card__top"><h3>Shell, Sakhalin</h3><span class="scale">$1.5B gas compression</span></div>
+              <p class="role">Deputy to the Project Director</p>
+              <div class="figure"><b>30%</b><span>construction cost cut, adopted as the contractor's target price</span></div>
+              <p class="body">Helped secure FID from Shell and three JV partners and cut construction cost 30%, which became the contractor's target price on a $700M+ contract. Led a 72-person owner-contractor organization through a ~1,600 peak site workforce, and planned three years of brownfield tie-ins without disrupting production.</p>
+            </div>
           </article>
           <article class="card">
-            <div class="card__top"><h3>NewRange Copper Nickel</h3><span class="scale">Two $1B+ mines</span></div>
-            <p class="role">Deputy to the Project Director</p>
-            <p class="body">Built the owner's team from zero for a Glencore/Teck JV and took both projects through pre-FEED. Ran the contracting strategy and reported to the JV Board of Managers.</p>
+            <div class="card__photo"><img src="projects/images/newrange-mines.webp" alt="" loading="lazy" /></div>
+            <div class="card__body">
+              <div class="card__top"><h3>NewRange Copper Nickel</h3><span class="scale">Two $1B+ mines</span></div>
+              <p class="role">Deputy to the Project Director</p>
+              <div class="figure"><b>2&times;$1B+</b><span>mines taken through pre-FEED with an owner's team built from zero</span></div>
+              <p class="body">Built the owner's team from zero for a Glencore/Teck JV and took both projects through pre-FEED. Ran the contracting strategy and reported to the JV Board of Managers.</p>
+            </div>
           </article>
           <article class="card">
-            <div class="card__top"><h3>Bayer, Berkeley</h3><span class="scale">$150M + $250M biotech</span></div>
-            <p class="role">Deputy to the Project Director</p>
-            <p class="body">Delivered the Cell Culture Technology Center under target price through COVID with no added funding, then led the $250M follow-on plant into cleanroom fit-out.</p>
+            <div class="card__photo"><img src="projects/images/cctc.webp" alt="" loading="lazy" /></div>
+            <div class="card__body">
+              <div class="card__top"><h3>Bayer, Berkeley</h3><span class="scale">$150M + $250M biotech</span></div>
+              <p class="role">Deputy to the Project Director</p>
+              <div class="figure"><b>$0</b><span>added funding; delivered under target price through COVID</span></div>
+              <p class="body">Delivered the Cell Culture Technology Center under target price through COVID with no added funding, then led the $250M follow-on plant into cleanroom fit-out.</p>
+            </div>
           </article>
           <article class="card">
-            <div class="card__top"><h3>Chevron, Gorgon expansion</h3><span class="scale">$8B+ LNG</span></div>
-            <p class="role">Owner's Project Manager</p>
-            <p class="body">Led a ~40-person integrated team with Technip and Wood Group through Chevron's decision gates to the decision to start FEED. Saved $10M+ by converting a reimbursable contract to lump sum.</p>
+            <div class="card__photo"><img src="projects/images/gorgon-lng.webp" alt="" loading="lazy" /></div>
+            <div class="card__body">
+              <div class="card__top"><h3>Chevron, Gorgon expansion</h3><span class="scale">$8B+ LNG</span></div>
+              <p class="role">Owner's Project Manager</p>
+              <div class="figure"><b>$10M+</b><span>saved by converting a reimbursable contract to lump sum</span></div>
+              <p class="body">Led a ~40-person integrated team with Technip and Wood Group through Chevron's decision gates to the decision to start FEED. Saved $10M+ by converting a reimbursable contract to lump sum.</p>
+            </div>
           </article>
           <article class="card">
-            <div class="card__top"><h3>Metrolinx GO Expansion</h3><span class="scale">C$15B+ regional rail</span></div>
-            <p class="role">Program Controls Director</p>
-            <p class="body">First year of the Mace-Comtech-SYSTRA program delivery partnership. Stood up the program information system, launched program reporting, and set the reporting requirements written into contractor scopes.</p>
+            <div class="card__photo"><img src="projects/images/go-expansion.webp" alt="" loading="lazy" /><a class="credit" href="https://commons.wikimedia.org/wiki/File:GO_Train_at_Danforth_GO_station,_June_12_2025_(01).jpg" rel="noopener">Photo: Dillan Payne</a></div>
+            <div class="card__body">
+              <div class="card__top"><h3>Metrolinx GO Expansion</h3><span class="scale">C$15B+ regional rail</span></div>
+              <p class="role">Program Controls Director</p>
+              <div class="figure"><b>C$15B+</b><span>program; reporting and information system stood up in year one</span></div>
+              <p class="body">First year of the Mace-Comtech-SYSTRA program delivery partnership. Stood up the program information system, launched program reporting, and set the reporting requirements written into contractor scopes.</p>
+            </div>
           </article>
           <article class="card">
-            <div class="card__top"><h3>Santos, GLNG Pipeline</h3><span class="scale">A$2B+, 420 km</span></div>
-            <p class="role">Project Controls Manager</p>
-            <p class="body">Managed the owner's scope alongside the lump-sum EPC contract: approvals, third-party crossings and Native Title. Prepared FID deliverables for the JV board and sat on the bid evaluation that selected Saipem.</p>
+            <div class="card__photo"><img src="projects/images/gladstone-lng.webp" alt="" loading="lazy" /><a class="credit" href="https://commons.wikimedia.org/wiki/File:Curtis_Island.jpg" rel="noopener">Photo: Lock the Gate Alliance</a></div>
+            <div class="card__body">
+              <div class="card__top"><h3>Santos, GLNG Pipeline</h3><span class="scale">A$2B+, 420 km</span></div>
+              <p class="role">Project Controls Manager</p>
+              <div class="figure"><b>420 km</b><span>pipeline taken to FID alongside a lump-sum EPC contract</span></div>
+              <p class="body">Managed the owner's scope alongside the lump-sum EPC contract: approvals, third-party crossings and Native Title. Prepared FID deliverables for the JV board and sat on the bid evaluation that selected Saipem.</p>
+            </div>
           </article>
         </div>
         <p class="earlier">Earlier: Worley (Alaska Pipeline Project, Point Thomson), Kiewit (Diavik Diamond Mine, Calgary's NE Stoney Trail).</p>
@@ -210,30 +316,46 @@
       </div>
     </section>
 
-    <section id="principal" class="alt">
+    <section id="leadership" class="alt">
       <div class="wrap">
-        <p class="sec-label">Principal</p>
-        <h2>Arash (Aaron) Ranjbaran, PE, PMP</h2>
+        <p class="sec-label">Leadership</p>
         <div class="principal">
           <div>
+            <img class="portrait" src="assets/arash.webp" alt="Arash (Aaron) Ranjbaran" width="560" height="560" loading="lazy" />
+          </div>
+          <div>
+            <h2 class="person-name">Arash (Aaron) Ranjbaran, PE, PMP</h2>
+            <p class="person-title">Principal</p>
             <p><strong>Project Director with 25+ years leading capital projects for owners</strong> across energy, resources, life sciences and infrastructure, from concept and FID through construction and handover to operations.</p>
             <p>Experienced on every side of the contract: contractor (Kiewit), consultant (Worley, Stantec) and owner (Chevron, Shell, Bayer, NewRange). Started as a site engineer and earthwork superintendent.</p>
             <p>Co-author of AACE International Recommended Practice 37R-06, <em>Schedule Levels of Detail</em>.</p>
+            <div class="creds">
+              <div>
+              <h3>Licenses</h3>
+              <ul>
+                <li>Professional Engineer (PE): Texas, Nevada</li>
+                <li>P.Eng.: Alberta, British Columbia, Ontario</li>
+                <li>CPEng and RPEQ: Australia</li>
+                <li>Project Management Professional (PMP)</li>
+              </ul>
+              </div>
+              <div>
+              <h3>Education</h3>
+              <ul>
+                <li>Stanford GSB, LEAD Program</li>
+                <li>M.A.Sc., Building Engineering, Concordia</li>
+                <li>B.Sc., Civil Engineering, Concordia</li>
+              </ul>
+              </div>
+            </div>
           </div>
-          <div class="creds">
-            <h3>Licenses</h3>
-            <ul>
-              <li>Professional Engineer (PE): Texas, Nevada</li>
-              <li>P.Eng.: Alberta, British Columbia, Ontario</li>
-              <li>CPEng and RPEQ: Australia</li>
-              <li>Project Management Professional (PMP)</li>
-            </ul>
-            <h3>Education</h3>
-            <ul>
-              <li>Stanford GSB, LEAD Program</li>
-              <li>M.A.Sc., Building Engineering, Concordia</li>
-              <li>B.Sc., Civil Engineering, Concordia</li>
-            </ul>
+        </div>
+        <div class="partner">
+          <div class="initials" aria-hidden="true">DK</div>
+          <div>
+            <h3 class="person-name">Daria Kuznetsova</h3>
+            <p class="person-title">Managing Partner</p>
+            <a href="mailto:daria@pneumasolutions.org">daria@pneumasolutions.org</a> <span class="sep">&middot;</span> <a href="https://www.linkedin.com/in/daria-ku" rel="noopener">LinkedIn</a>
           </div>
         </div>
       </div>
@@ -243,18 +365,38 @@
       <div class="wrap">
         <p class="sec-label" style="color:#8fc1cf">Contact</p>
         <h2>Get in touch.</h2>
-        <p>For conversations about owner-side leadership on capital projects.</p>
-        <div class="links">
-          <a href="mailto:arash@pneumasolutions.org">arash@pneumasolutions.org</a>
-          <a href="https://www.linkedin.com/in/aranjbaran" rel="noopener">LinkedIn</a>
+        <p class="intro">For conversations about owner-side leadership on capital projects.</p>
+        <div class="people">
+          <div>
+            <h3>Arash (Aaron) Ranjbaran</h3>
+            <p class="who">Principal</p>
+            <a href="mailto:arash@pneumasolutions.org">arash@pneumasolutions.org</a>
+            <a href="https://www.linkedin.com/in/aranjbaran" rel="noopener">LinkedIn</a>
+          </div>
+          <div>
+            <h3>Daria Kuznetsova</h3>
+            <p class="who">Managing Partner</p>
+            <a href="mailto:daria@pneumasolutions.org">daria@pneumasolutions.org</a>
+            <a href="https://www.linkedin.com/in/daria-ku" rel="noopener">LinkedIn</a>
+          </div>
         </div>
       </div>
     </section>
   </main>
 
   <footer>
-    <div class="wrap">&copy; 2026 Pneuma Solutions</div>
+    <div class="wrap"><svg aria-hidden="true"><use href="#turtle"/></svg>&copy; 2026 Pneuma Solutions</div>
   </footer>
 
+  <script>
+    (function () {
+      var btn = document.querySelector(".menu-btn"), nav = document.getElementById("site-nav");
+      function set(open) { nav.classList.toggle("open", open); btn.setAttribute("aria-expanded", open ? "true" : "false"); btn.setAttribute("aria-label", open ? "Close menu" : "Menu"); }
+      btn.addEventListener("click", function () { set(!nav.classList.contains("open")); });
+      nav.addEventListener("click", function (e) { if (e.target.tagName === "A") set(false); });
+      document.addEventListener("keydown", function (e) { if (e.key === "Escape") set(false); });
+      document.addEventListener("click", function (e) { if (!e.target.closest(".site-head")) set(false); });
+    })();
+  </script>
 </body>
 </html>
